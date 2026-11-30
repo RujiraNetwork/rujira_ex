@@ -4,7 +4,25 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.9.0
+
+Additive release following the upstream rujira `feat/optimize` contracts: every
+new contract shape decodes, and every shape served today decodes exactly as in
+0.8.0. No field is removed or retyped; the only widened type is `skew`, which
+is `nil` when the contract omits it.
+
+### Upgrading from 0.8.x
+
+No code changes are required. Things to expect:
+
+- Structs gain fields: `Strategy.quarantined_vaults`, `Network.available_pools_rune`,
+  `Guard.prepared_facts`, `offer_exact`/`amount_exact` on the FIN order events.
+  Tests that snapshot these structs byte for byte need regenerating.
+- After the on-chain FIN/brune upgrade, `skew` is `nil` on new ranges. Any
+  consumer field that declares it non-null (e.g. a GraphQL `non_null`) must
+  become nullable.
+- A FIN `swap` event now parses to `%Rujira.Fin.Events.Swap{}` instead of a
+  generic event.
 
 ### Added
 
