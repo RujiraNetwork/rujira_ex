@@ -13,7 +13,7 @@ defmodule Rujira.Fin.Range.Fixed do
 
   defstruct high: Decimal.new(0),
             low: Decimal.new(0),
-            skew: Decimal.new(0),
+            skew: nil,
             spread: Decimal.new(0),
             fee: Decimal.new(0),
             base: 0,
@@ -27,7 +27,7 @@ defmodule Rujira.Fin.Range.Fixed do
   @type t :: %__MODULE__{
           high: Decimal.t(),
           low: Decimal.t(),
-          skew: Decimal.t(),
+          skew: Decimal.t() | nil,
           spread: Decimal.t(),
           fee: Decimal.t(),
           base: Amount.t(),
@@ -43,22 +43,23 @@ defmodule Rujira.Fin.Range.Fixed do
 
   @doc "Parses the fixed arm of a range query response."
   @spec new(map()) :: {:ok, t()} | {:error, term()}
-  def new(%{
-        "high" => high,
-        "low" => low,
-        "skew" => skew,
-        "spread" => spread,
-        "fee" => fee,
-        "base" => base,
-        "quote" => quote,
-        "price" => price,
-        "ask" => ask,
-        "bid" => bid,
-        "fees" => [fees_base, fees_quote]
-      }) do
+  def new(
+        %{
+          "high" => high,
+          "low" => low,
+          "spread" => spread,
+          "fee" => fee,
+          "base" => base,
+          "quote" => quote,
+          "price" => price,
+          "ask" => ask,
+          "bid" => bid,
+          "fees" => [fees_base, fees_quote]
+        } = attrs
+      ) do
     with {:ok, high} <- Math.to_decimal(high),
          {:ok, low} <- Math.to_decimal(low),
-         {:ok, skew} <- Math.to_decimal(skew),
+         {:ok, skew} <- attrs |> Map.get("skew") |> Math.to_decimal(),
          {:ok, spread} <- Math.to_decimal(spread),
          {:ok, fee} <- Math.to_decimal(fee),
          {:ok, base} <- Amount.new(base),

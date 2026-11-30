@@ -96,6 +96,30 @@ defmodule Rujira.HeightCoverageTest do
       assert [_, _] = assert_all_calls_at_height()
     end
 
+    test "Fin.load_range reads a range-create without skew at the height" do
+      MockNode.expect(fn %{"range" => _} ->
+        MockNode.ok(%{
+          "idx" => "1",
+          "owner" => "thor1owner",
+          "high" => "2.0",
+          "low" => "1.0",
+          "spread" => "0.01",
+          "fee" => "0.003",
+          "base" => "1000",
+          "quote" => "2000",
+          "price" => "1.5",
+          "ask" => "1.52",
+          "bid" => "1.48",
+          "fees" => ["0", "0"]
+        })
+      end)
+
+      assert {:ok, %Fin.Range{range: %Fin.Range.Fixed{skew: nil}}} =
+               Fin.load_range(pair(), 1, height: @height)
+
+      assert [_] = assert_all_calls_at_height()
+    end
+
     test "Brune reads a pool's config and its state at the height" do
       MockNode.expect(fn
         %{"config" => _} ->
@@ -461,7 +485,7 @@ defmodule Rujira.HeightCoverageTest do
       "token_id" => "brune-pool",
       "target_utilization" => "0",
       "min_node_fee" => "0",
-      "range" => %{"high" => "0", "low" => "0", "skew" => "0", "step" => "0"},
+      "range" => %{"high" => "0", "low" => "0", "step" => "0"},
       "permissionless" => false,
       "revenue_smear" => "0",
       "quarantine" => %{"height" => "0"},

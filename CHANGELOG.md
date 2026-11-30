@@ -4,6 +4,42 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **thorchain-swap quarantined vaults.** `%Rujira.ThorchainSwap.Strategy{}`
+  gains `quarantined_vaults`, read by `load/2` from the `vaults` reply's
+  `quarantined_vaults` with the same vault parser. It is `[]` when the reply
+  does not carry the key; `vaults` is unchanged (#52).
+- FIN order events carry an exact `Decimal` amount alongside the existing
+  integer: `offer_exact` on `OrderCreate`, `amount_exact` on `OrderIncrease`,
+  `OrderRetract` and `OrderWithdraw`. Upgraded contracts emit fractional atomic
+  amounts (e.g. `"1000.37"`); summing the exact field reconciles with the
+  contract exactly. The integer fields are unchanged (rounded down). An empty
+  amount (`""`) still decodes to `nil`, and the exact field is then `nil` too;
+  that is the only case it is `nil` (#49).
+- `%Rujira.ThorchainArb.Guard{}.prepared_facts` (boolean): read from the
+  config's `prepared_facts` on upgraded guards, otherwise derived as
+  `not is_nil(prepared_fin_checksum)`. `prepared_fin_checksum` is kept and is
+  `nil` on the new shape. A non-boolean `prepared_facts` is rejected with
+  `{:error, :invalid_attrs}` (#50).
+- `Thorchain.Types.SwapState` decodes `intermediate_rune` (field 12) instead of
+  dropping it (#53).
+- `%Rujira.Thorchain.Network{}.available_pools_rune` is the network query's
+  available pools RUNE as an `Amount`, or `nil` when the node omits it (#53).
+- `Rujira.Fin.Events.Swap`: the FIN taker `wasm-rujira-fin/swap` event is
+  parsed into a typed struct (`owner`, `side`, `sent`, `received`, `fee`,
+  `price`) instead of falling through as a generic event (#51).
+
+### Fixed
+
+- **Optional `skew`.** Upgraded FIN and brune contracts no longer send `skew`.
+  A FIN `range.create` event, a FIN fixed range (`Rujira.Fin.Range.Fixed`) and a
+  brune pool's range config (`Rujira.Brune.Pool.Range`) now parse without it,
+  with `skew: nil` (not `0`). Shapes that carry `skew` parse as before. The
+  `skew` types widen to `Decimal.t() | nil` (#48).
+
 ## 0.8.0
 
 Breaking release: FIN, Ghost and block parsing now cover every config and

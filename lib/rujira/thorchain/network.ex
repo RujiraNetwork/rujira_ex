@@ -30,7 +30,8 @@ defmodule Rujira.Thorchain.Network do
             rune_price_in_tor: 0,
             tor_price_in_rune: 0,
             vaults_migrating: false,
-            tor_price_halted: false
+            tor_price_halted: false,
+            available_pools_rune: nil
 
   @type t :: %__MODULE__{
           bond_reward_rune: Amount.t(),
@@ -45,7 +46,8 @@ defmodule Rujira.Thorchain.Network do
           rune_price_in_tor: Amount.t(),
           tor_price_in_rune: Amount.t(),
           vaults_migrating: boolean(),
-          tor_price_halted: boolean()
+          tor_price_halted: boolean(),
+          available_pools_rune: Amount.t() | nil
         }
 
   # --- Construction ---
@@ -62,7 +64,8 @@ defmodule Rujira.Thorchain.Network do
          {:ok, native_tx_fee_rune} <- Amount.new(network.native_tx_fee_rune),
          {:ok, outbound_fee_multiplier} <- Math.to_decimal(network.outbound_fee_multiplier),
          {:ok, rune_price_in_tor} <- Amount.new(network.rune_price_in_tor),
-         {:ok, tor_price_in_rune} <- Amount.new(network.tor_price_in_rune) do
+         {:ok, tor_price_in_rune} <- Amount.new(network.tor_price_in_rune),
+         {:ok, available_pools_rune} <- Amount.new(network.available_pools_rune) do
       {:ok,
        %__MODULE__{
          bond_reward_rune: bond_reward_rune,
@@ -77,7 +80,8 @@ defmodule Rujira.Thorchain.Network do
          rune_price_in_tor: rune_price_in_tor,
          tor_price_in_rune: tor_price_in_rune,
          vaults_migrating: network.vaults_migrating,
-         tor_price_halted: network.tor_price_halted
+         tor_price_halted: network.tor_price_halted,
+         available_pools_rune: available_pools_rune
        }}
     end
   end

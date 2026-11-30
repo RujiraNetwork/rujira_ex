@@ -57,7 +57,8 @@ defmodule Rujira.ThorchainSwap.Strategy do
             fee_address: nil,
             arb_guard: nil,
             markets: :not_loaded,
-            vaults: :not_loaded
+            vaults: :not_loaded,
+            quarantined_vaults: []
 
   @type t :: %__MODULE__{
           id: String.t() | nil,
@@ -73,7 +74,8 @@ defmodule Rujira.ThorchainSwap.Strategy do
           fee_address: String.t() | nil,
           arb_guard: String.t() | nil,
           markets: :not_loaded | [String.t()],
-          vaults: :not_loaded | [Vault.t()]
+          vaults: :not_loaded | [Vault.t()],
+          quarantined_vaults: [Vault.t()]
         }
 
   # --- Construction ---
@@ -149,20 +151,23 @@ defmodule Rujira.ThorchainSwap.Strategy do
   @spec from_id(String.t(), Node.opts()) :: {:ok, t()} | {:error, term()}
   def from_id(address, opts \\ []), do: get(address, opts)
 
-  @doc "Loads the strategy's live `markets` and `vaults` into its fields."
+  @doc """
+  Loads the strategy's live `markets`, `vaults` and `quarantined_vaults` into
+  its fields. `quarantined_vaults` is `[]` when the contract does not serve it.
+  """
   @spec load(t(), Node.opts()) :: {:ok, t()} | {:error, term()}
   def load(%__MODULE__{address: address} = strategy, opts \\ []) do
     with {:ok, opts} <- Cache.pin(opts),
-         {:ok, [markets, vaults]} <-
+         {:ok, [markets, {vaults, quarantined}]} <-
            Rujira.Enum.all_async_while_ok(
              [
                fn -> query_markets(address, opts) end,
-               fn -> query_vaults(address, opts) end
+               fn -> query_all_vaults(address, opts) end
              ],
              opts,
              __MODULE__
            ) do
-      {:ok, %{strategy | markets: markets, vaults: vaults}}
+      {:ok, %{strategy | markets: markets, vaults: vaults, quarantined_vaults: quarantined}}
     end
   end
 
@@ -198,6 +203,13 @@ defmodule Rujira.ThorchainSwap.Strategy do
   """
   @spec query_vaults(String.t(), Node.opts()) :: {:ok, [Vault.t()]} | {:error, term()}
   def query_vaults(address, opts) do
+    with {:ok, {vaults, _quarantined}} <- query_all_vaults(address, opts), do: {:ok, vaults}
+  end
+
+  # --- Private ---
+
+  # The `vaults` reply, cached whole: `{vaults, quarantined_vaults}`.
+  defp query_all_vaults(address, opts) do
     with {:ok, opts} <- Cache.pin(opts) do
       Cache.fetch(
         {__MODULE__, :query_vaults, [address]},
@@ -209,8 +221,6 @@ defmodule Rujira.ThorchainSwap.Strategy do
       )
     end
   end
-
-  # --- Private ---
 
   # v1.2.0 and later carry the same spread, borrow and fee fields; each passes
   # what it adds on top as `fields`.
@@ -282,9 +292,22 @@ defmodule Rujira.ThorchainSwap.Strategy do
 
   defp fetch_vaults(address, opts) do
     case Contracts.query_state_smart(address, %{vaults: %{}}, opts) do
-      {:ok, %{"vaults" => vaults}} -> Rujira.Enum.reduce_while_ok(vaults, [], &vault/1)
-      {:ok, _} -> {:error, :invalid_response}
-      {:error, _} = err -> err
+      {:ok, %{"vaults" => vaults} = reply} ->
+        with {:ok, vaults} <- Rujira.Enum.reduce_while_ok(vaults, [], &vault/1),
+             {:ok, quarantined} <-
+               Rujira.Enum.reduce_while_ok(
+                 Map.get(reply, "quarantined_vaults", []),
+                 [],
+                 &vault/1
+               ) do
+          {:ok, {vaults, quarantined}}
+        end
+
+      {:ok, _} ->
+        {:error, :invalid_response}
+
+      {:error, _} = err ->
+        err
     end
   end
 

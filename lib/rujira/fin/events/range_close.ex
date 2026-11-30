@@ -4,6 +4,10 @@ defmodule Rujira.Fin.Events.RangeClose do
 
   A fixed range returns its principal plus uncollected `fee_base`/`fee_quote`; a
   dynamic range returns its principal plus its segregated claimable balances.
+
+  On upgraded contracts (which track order amounts as unrounded decimals),
+  `fee_base`/`fee_quote` also include the rounding dust left over when the
+  range's fractional balances are paid out as whole units.
   """
 
   alias Rujira.Amount

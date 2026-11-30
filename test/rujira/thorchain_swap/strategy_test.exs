@@ -316,6 +316,40 @@ defmodule Rujira.ThorchainSwap.StrategyTest do
   end
 
   describe "load/1" do
+    test "lists quarantined_vaults alongside vaults" do
+      MockNode.expect(fn
+        %{"markets" => %{}} ->
+          MockNode.ok(%{"markets" => []})
+
+        %{"vaults" => %{}} ->
+          MockNode.ok(%{
+            "vaults" => [%{"denom" => "rune", "vault" => "thor1vault"}],
+            "quarantined_vaults" => [%{"denom" => "btc-btc", "vault" => "thor1quarantined"}]
+          })
+      end)
+
+      assert {:ok,
+              %Strategy{vaults: [%Vault{address: "thor1vault"} = vault], quarantined_vaults: [q]}} =
+               Strategy.load(%Strategy{address: "thor1strategy"})
+
+      assert vault.asset.id == "THOR.RUNE"
+      assert %Vault{address: "thor1quarantined"} = q
+      assert q.asset.id == "BTC-BTC"
+    end
+
+    test "a reply without quarantined_vaults reads quarantined_vaults: []" do
+      MockNode.expect(fn
+        %{"markets" => %{}} ->
+          MockNode.ok(%{"markets" => []})
+
+        %{"vaults" => %{}} ->
+          MockNode.ok(%{"vaults" => [%{"denom" => "rune", "vault" => "thor1vault"}]})
+      end)
+
+      assert {:ok, %Strategy{vaults: [%Vault{address: "thor1vault"}], quarantined_vaults: []}} =
+               Strategy.load(%Strategy{address: "thor1strategy"})
+    end
+
     test "resolves secured denoms in vaults" do
       MockNode.expect(fn
         %{"markets" => %{}} ->

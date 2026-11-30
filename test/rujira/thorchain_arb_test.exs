@@ -68,7 +68,8 @@ defmodule Rujira.ThorchainArbTest do
                   "StableSlipMinBps" => 5,
                   "WasmArbSlipMinBps" => -1
                 },
-                prepared_fin_checksum: nil
+                prepared_fin_checksum: nil,
+                prepared_facts: false
               }} = ThorchainArb.get(@address)
 
       assert Decimal.equal?(reserve_fee, Decimal.new("0.0003"))
@@ -81,6 +82,46 @@ defmodule Rujira.ThorchainArbTest do
       MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
 
       assert {:ok, %Guard{prepared_fin_checksum: ^checksum}} = ThorchainArb.get(@address)
+    end
+
+    test "a new-shape config maps prepared_facts: true through, with no checksum" do
+      config = Map.put(config(), "prepared_facts", true)
+      MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
+
+      assert {:ok, %Guard{prepared_facts: true, prepared_fin_checksum: nil}} =
+               ThorchainArb.get(@address)
+    end
+
+    test "a new-shape config maps prepared_facts: false through, with no checksum" do
+      config = Map.put(config(), "prepared_facts", false)
+      MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
+
+      assert {:ok, %Guard{prepared_facts: false, prepared_fin_checksum: nil}} =
+               ThorchainArb.get(@address)
+    end
+
+    test "an old-shape config with a checksum has prepared facts and keeps the checksum" do
+      checksum = :crypto.hash(:sha256, "fin")
+      config = Map.put(config(), "prepared_fin_checksum", Base.encode64(checksum))
+      MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
+
+      assert {:ok, %Guard{prepared_facts: true, prepared_fin_checksum: ^checksum}} =
+               ThorchainArb.get(@address)
+    end
+
+    test "an old-shape config with a null checksum has no prepared facts" do
+      config = Map.put(config(), "prepared_fin_checksum", nil)
+      MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
+
+      assert {:ok, %Guard{prepared_facts: false, prepared_fin_checksum: nil}} =
+               ThorchainArb.get(@address)
+    end
+
+    test "a non-boolean prepared_facts is invalid_attrs" do
+      config = Map.put(config(), "prepared_facts", "yes")
+      MockNode.expect(fn %{"config" => %{}} -> MockNode.ok(config) end)
+
+      assert {:error, :invalid_attrs} = ThorchainArb.get(@address)
     end
 
     test "a prepared_fin_checksum that is not base64 fails the read" do

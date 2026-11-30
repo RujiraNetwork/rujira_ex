@@ -21,9 +21,22 @@ defmodule Rujira.Fin.Events do
   | `wasm-rujira-fin/range.claim` | `Rujira.Fin.Events.RangeClaim` |
   | `wasm-rujira-fin/range.transfer` | `Rujira.Fin.Events.RangeTransfer` |
   | `wasm-rujira-fin/range.fee` | `Rujira.Fin.Events.RangeFee` |
+  | `wasm-rujira-fin/swap` | `Rujira.Fin.Events.Swap` |
 
   Any other `wasm-rujira-fin/` action is wrapped unparsed, as the
   `Rujira.Events.Event` itself.
+
+  ## Exact order amounts
+
+  Order events (`OrderCreate`, `OrderIncrease`, `OrderRetract`,
+  `OrderWithdraw`) carry their amount twice. The integer field is the
+  contract's amount rounded down, exactly as before. The `*_exact` field is the
+  unrounded atomic amount the event carries: upgraded contracts emit fractional
+  amounts such as `"1000.37"`; historical events carry whole numbers, so it
+  equals the integer. The FIN order query is rounded down inside the contract,
+  so exact reconciliation of order balances is only possible by summing the
+  exact field over events. Both fields are `nil` only when the event's amount
+  is empty, as on some historical events. See `order_amount/1`.
   """
 
   alias Rujira.Events.Event
@@ -41,7 +54,9 @@ defmodule Rujira.Fin.Events do
   alias Rujira.Fin.Events.RangeFee
   alias Rujira.Fin.Events.RangeTransfer
   alias Rujira.Fin.Events.RangeWithdraw
+  alias Rujira.Fin.Events.Swap
   alias Rujira.Fin.Events.Trade
+  alias Rujira.Math
 
   @spec parse(Event.t()) :: {:ok, FinEvent.t()} | {:error, term()}
 
@@ -60,6 +75,23 @@ defmodule Rujira.Fin.Events do
 
   def parse(%Event{} = event), do: {:ok, FinEvent.new(nil, event)}
 
+  @doc """
+  Parses an order event amount into `{integer, exact}`: the amount rounded
+  down and the unrounded `Decimal` (see "Exact order amounts"). An empty amount
+  gives `{nil, nil}`; a negative one `{:error, :invalid_amount}`.
+  """
+  @spec order_amount(term()) ::
+          {:ok, {non_neg_integer(), Decimal.t()} | {nil, nil}} | {:error, term()}
+  def order_amount(value) do
+    with {:ok, exact} <- Math.to_decimal(value) do
+      floored(exact, exact && Math.floor(exact))
+    end
+  end
+
+  defp floored(nil, nil), do: {:ok, {nil, nil}}
+  defp floored(_exact, integer) when integer < 0, do: {:error, :invalid_amount}
+  defp floored(exact, integer), do: {:ok, {integer, exact}}
+
   defp new("trade", attrs), do: Trade.new(attrs)
   defp new("arb", attrs), do: Arb.new(attrs)
   defp new("arb_lot", attrs), do: ArbLot.new(attrs)
@@ -74,5 +106,6 @@ defmodule Rujira.Fin.Events do
   defp new("range.claim", attrs), do: RangeClaim.new(attrs)
   defp new("range.transfer", attrs), do: RangeTransfer.new(attrs)
   defp new("range.fee", attrs), do: RangeFee.new(attrs)
+  defp new("swap", attrs), do: Swap.new(attrs)
   defp new(_, _), do: :pass
 end

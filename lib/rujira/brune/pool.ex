@@ -20,21 +20,21 @@ defmodule Rujira.Brune.Pool do
     @moduledoc "The pool's target bond-utilization curve."
     defstruct high: Decimal.new(0),
               low: Decimal.new(0),
-              skew: Decimal.new(0),
+              skew: nil,
               step: Decimal.new(0)
 
     @type t :: %__MODULE__{
             high: Decimal.t(),
             low: Decimal.t(),
-            skew: Decimal.t(),
+            skew: Decimal.t() | nil,
             step: Decimal.t()
           }
 
     @spec new(map()) :: {:ok, t()} | {:error, term()}
-    def new(%{"high" => high, "low" => low, "skew" => skew, "step" => step}) do
+    def new(%{"high" => high, "low" => low, "step" => step} = range) do
       with {:ok, high} <- Math.to_decimal(high),
            {:ok, low} <- Math.to_decimal(low),
-           {:ok, skew} <- Math.to_decimal(skew),
+           {:ok, skew} <- range |> Map.get("skew") |> Math.to_decimal(),
            {:ok, step} <- Math.to_decimal(step) do
         {:ok, %__MODULE__{high: high, low: low, skew: skew, step: step}}
       end

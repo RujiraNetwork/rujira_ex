@@ -32,6 +32,7 @@ defmodule Thorchain.Types.SwapState do
   field(:out, 9, type: :string, deprecated: false)
   field(:failed_swaps, 10, repeated: true, type: :uint64, json_name: "failedSwaps")
   field(:failed_swap_reasons, 11, repeated: true, type: :string, json_name: "failedSwapReasons")
+  field(:intermediate_rune, 12, type: :string, json_name: "intermediateRune", deprecated: false)
 end
 
 defmodule Thorchain.Types.MsgSwap do

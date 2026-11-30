@@ -76,6 +76,15 @@ defmodule Rujira.Brune.PoolTest do
       assert Decimal.equal?(range.step, Decimal.new("0.05"))
     end
 
+    test "parses a config from an upgraded contract, whose range has no skew" do
+      range = %{"high" => "1.5", "low" => "0.5", "step" => "0.05"}
+
+      assert {:ok, %Pool{range: %Range{skew: nil} = range}} =
+               Pool.new(config(%{"range" => range}))
+
+      assert Decimal.equal?(range.step, Decimal.new("0.05"))
+    end
+
     test "parses a time-based quarantine" do
       assert {:ok, %Pool{quarantine: {:time, 1_700_000_000}}} =
                Pool.new(config(%{"quarantine" => %{"time" => 1_700_000_000}}))

@@ -21,6 +21,28 @@ defmodule Rujira.Fin.RangeTest do
   }
 
   describe "new/2" do
+    test "parses a fixed range from an upgraded contract, which sends no skew" do
+      attrs = %{
+        "idx" => "5",
+        "owner" => "thor1owner",
+        "high" => "2.0",
+        "low" => "1.0",
+        "spread" => "0.01",
+        "fee" => "0.003",
+        "base" => "1000",
+        "quote" => "2000",
+        "price" => "1.5",
+        "ask" => "1.52",
+        "bid" => "1.48",
+        "fees" => ["10", "20"]
+      }
+
+      assert {:ok, %Range{range: %Fixed{skew: nil, base: 1000, fees_quote: 20} = fixed}} =
+               Range.new(@pair, attrs)
+
+      assert Decimal.equal?(fixed.spread, Decimal.new("0.01"))
+    end
+
     test "parses the fixed arm of the response union" do
       attrs = %{
         "idx" => "5",

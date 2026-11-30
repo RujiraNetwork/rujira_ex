@@ -267,6 +267,58 @@ defmodule Rujira.Fin.EventsTest do
     end
   end
 
+  describe "order exact amounts" do
+    @order_events [
+      {"wasm-rujira-fin/order.create", "offer", :offer, :offer_exact},
+      {"wasm-rujira-fin/order.increase", "amount", :amount, :amount_exact},
+      {"wasm-rujira-fin/order.retract", "amount", :amount, :amount_exact},
+      {"wasm-rujira-fin/order.withdraw", "amount", :amount, :amount_exact}
+    ]
+
+    defp order_attrs(key, value) do
+      %{"owner" => "thor1owner", "side" => "Base", "price" => "fixed:1.5", key => value}
+    end
+
+    for {type, key, int_field, exact_field} <- @order_events do
+      test "#{type} keeps the fractional amount exactly" do
+        assert {:ok, %FinEvent{data: data}} =
+                 parse(unquote(type), order_attrs(unquote(key), "1000.37"))
+
+        assert Map.fetch!(data, unquote(int_field)) == 1000
+        assert Decimal.equal?(Map.fetch!(data, unquote(exact_field)), Decimal.new("1000.37"))
+      end
+
+      test "#{type} with a historical whole number has exact equal to integer" do
+        assert {:ok, %FinEvent{data: data}} =
+                 parse(unquote(type), order_attrs(unquote(key), "1000"))
+
+        assert Map.fetch!(data, unquote(int_field)) == 1000
+        assert Decimal.equal?(Map.fetch!(data, unquote(exact_field)), Decimal.new(1000))
+      end
+
+      test "#{type} integer field rounds down a large fractional value" do
+        assert {:ok, %FinEvent{data: data}} =
+                 parse(unquote(type), order_attrs(unquote(key), "123456789012345678.999999"))
+
+        assert Map.fetch!(data, unquote(int_field)) == 123_456_789_012_345_678
+      end
+    end
+
+    test "summing exact amounts over fractional events equals the exact total" do
+      total =
+        ["0.37", "0.37", "0.26", "10.5"]
+        |> Enum.map(fn v ->
+          {:ok, %FinEvent{data: d}} =
+            parse("wasm-rujira-fin/order.withdraw", order_attrs("amount", v))
+
+          d.amount_exact
+        end)
+        |> Enum.reduce(&Decimal.add/2)
+
+      assert Decimal.equal?(total, Decimal.new("11.5"))
+    end
+  end
+
   describe "range (fixed)" do
     test "range.create carries the full config" do
       assert {:ok, %FinEvent{data: data}} =
@@ -287,6 +339,24 @@ defmodule Rujira.Fin.EventsTest do
       assert range.quote == 2000
       assert Decimal.equal?(range.skew, Decimal.new("-0.1"))
       assert Decimal.equal?(range.high, Decimal.new("2.0"))
+    end
+
+    test "range.create from an upgraded contract has no skew" do
+      assert {:ok, %FinEvent{data: %RangeCreate{range: %RangeCreate.Fixed{} = range}}} =
+               parse("wasm-rujira-fin/range.create", %{
+                 "idx" => "5",
+                 "owner" => "thor1owner",
+                 "high" => "2.0",
+                 "low" => "1.0",
+                 "spread" => "0.01",
+                 "fee" => "0.003",
+                 "base" => "1000",
+                 "quote" => "2000"
+               })
+
+      assert range.skew == nil
+      assert range.base == 1000
+      assert Decimal.equal?(range.spread, Decimal.new("0.01"))
     end
 
     test "range.deposit" do

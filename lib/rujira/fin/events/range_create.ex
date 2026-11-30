@@ -18,7 +18,7 @@ defmodule Rujira.Fin.Events.RangeCreate do
 
     defstruct high: Decimal.new(0),
               low: Decimal.new(0),
-              skew: Decimal.new(0),
+              skew: nil,
               spread: Decimal.new(0),
               fee: Decimal.new(0),
               base: 0,
@@ -27,7 +27,7 @@ defmodule Rujira.Fin.Events.RangeCreate do
     @type t :: %__MODULE__{
             high: Decimal.t(),
             low: Decimal.t(),
-            skew: Decimal.t(),
+            skew: Decimal.t() | nil,
             spread: Decimal.t(),
             fee: Decimal.t(),
             base: Amount.t(),
@@ -63,21 +63,22 @@ defmodule Rujira.Fin.Events.RangeCreate do
   def new(%{"range_type" => "dynamic"} = attrs), do: new_dynamic(attrs)
   def new(%{"range_type" => _}), do: :pass
 
-  def new(%{
-        "idx" => idx,
-        "owner" => owner,
-        "high" => high,
-        "low" => low,
-        "skew" => skew,
-        "spread" => spread,
-        "fee" => fee,
-        "base" => base,
-        "quote" => quote
-      }) do
+  def new(
+        %{
+          "idx" => idx,
+          "owner" => owner,
+          "high" => high,
+          "low" => low,
+          "spread" => spread,
+          "fee" => fee,
+          "base" => base,
+          "quote" => quote
+        } = attrs
+      ) do
     with {:ok, idx} <- Math.to_integer(idx),
          {:ok, high} <- Math.to_decimal(high),
          {:ok, low} <- Math.to_decimal(low),
-         {:ok, skew} <- Math.to_decimal(skew),
+         {:ok, skew} <- attrs |> Map.get("skew") |> Math.to_decimal(),
          {:ok, spread} <- Math.to_decimal(spread),
          {:ok, fee} <- Math.to_decimal(fee),
          {:ok, base} <- Amount.new(base),

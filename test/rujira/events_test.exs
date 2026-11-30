@@ -8,6 +8,7 @@ defmodule Rujira.EventsTest do
   alias Rujira.Events
   alias Rujira.Fin.Events.Event, as: FinEvent
   alias Rujira.Fin.Events.RangeCreate
+  alias Rujira.Fin.Events.Swap, as: FinSwap
   alias Rujira.Fin.Events.Trade
   alias Rujira.Ghost.Credit.Events.AccountCreate, as: GhostCreditAccountCreate
   alias Rujira.Ghost.Credit.Events.Event, as: GhostCreditEvent
@@ -44,6 +45,46 @@ defmodule Rujira.EventsTest do
 
       assert {:ok, %FinEvent{address: "thor1abc", data: %Trade{side: :base}}} =
                Events.parse(event)
+    end
+
+    test "routes the FIN taker swap event to a typed Swap" do
+      event = %{
+        type: "wasm-rujira-fin/swap",
+        attributes: %{
+          "_contract_address" => "thor1abc",
+          "owner" => "thor1taker",
+          "side" => "Quote",
+          "sent" => "1000",
+          "received" => "497",
+          "fee" => "3",
+          "price" => "2.0"
+        }
+      }
+
+      assert {:ok, %FinEvent{address: "thor1abc", data: %FinSwap{} = swap}} = Events.parse(event)
+
+      assert %FinSwap{owner: "thor1taker", side: :quote, sent: 1000, received: 497, fee: 3} =
+               swap
+
+      assert Decimal.equal?(swap.price, Decimal.new("2.0"))
+    end
+
+    test "decodes a historical FIN order event with an empty amount as nil" do
+      event = %{
+        type: "wasm-rujira-fin/order.withdraw",
+        attributes: %{
+          "_contract_address" => "thor1abc",
+          "owner" => "thor1maker",
+          "side" => "Base",
+          "price" => "fixed:1.5",
+          "amount" => ""
+        }
+      }
+
+      assert {:ok,
+              %FinEvent{
+                data: %Rujira.Fin.Events.OrderWithdraw{amount: nil, amount_exact: nil}
+              }} = Events.parse(event)
     end
 
     test "routes range events to Fin envelope" do

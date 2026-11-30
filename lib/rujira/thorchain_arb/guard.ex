@@ -9,9 +9,10 @@ defmodule Rujira.ThorchainArb.Guard do
   rujira_ex has no asset for never fails the read, and `fee` is split from
   its `(Decimal, address)` tuple into `fee` and `fee_address`.
 
-  | Contract                 | Upstream                      | `prepared_fin_checksum`         |
-  | ------------------------ | ----------------------------- | ------------------------------- |
-  | v0.1.0 (`feat/optimize`) | `2b8b518`, checksum `c4310fe` | decoded bytes, `nil` if omitted |
+  | Contract                 | Upstream                      | `prepared_fin_checksum`         | `prepared_facts`                  |
+  | ------------------------ | ----------------------------- | ------------------------------- | --------------------------------- |
+  | v0.1.0 (`feat/optimize`) | `2b8b518`, checksum `c4310fe` | decoded bytes, `nil` if omitted | `not is_nil(prepared_fin_checksum)` |
+  | v0.1.0 (`feat/optimize`) | `8a827f0`                     | `nil` (no longer served)        | the config's `prepared_facts` bool |
 
   The contract omits `prepared_fin_checksum` when it is unset, so a config
   from before `c4310fe` and one without a checksum are the same shape.
@@ -37,7 +38,8 @@ defmodule Rujira.ThorchainArb.Guard do
             fee: Decimal.new(0),
             fee_address: nil,
             chain_defaults: %{},
-            prepared_fin_checksum: nil
+            prepared_fin_checksum: nil,
+            prepared_facts: false
 
   @type t :: %__MODULE__{
           id: String.t() | nil,
@@ -50,7 +52,8 @@ defmodule Rujira.ThorchainArb.Guard do
           fee: Decimal.t(),
           fee_address: String.t() | nil,
           chain_defaults: %{String.t() => integer()},
-          prepared_fin_checksum: binary() | nil
+          prepared_fin_checksum: binary() | nil,
+          prepared_facts: boolean()
         }
 
   # --- Construction ---
@@ -75,7 +78,8 @@ defmodule Rujira.ThorchainArb.Guard do
          :ok <- chain_defaults(chain_defaults),
          {:ok, reserve_fee} <- Math.to_decimal(reserve_fee),
          {:ok, fee} <- Math.to_decimal(fee),
-         {:ok, checksum} <- checksum(Map.get(attrs, "prepared_fin_checksum")) do
+         {:ok, checksum} <- checksum(Map.get(attrs, "prepared_fin_checksum")),
+         {:ok, prepared_facts} <- prepared_facts(Map.get(attrs, "prepared_facts"), checksum) do
       {:ok,
        %__MODULE__{
          id: address,
@@ -88,7 +92,8 @@ defmodule Rujira.ThorchainArb.Guard do
          fee: fee,
          fee_address: fee_address,
          chain_defaults: chain_defaults,
-         prepared_fin_checksum: checksum
+         prepared_fin_checksum: checksum,
+         prepared_facts: prepared_facts
        }}
     end
   end
@@ -137,6 +142,12 @@ defmodule Rujira.ThorchainArb.Guard do
     do: chain_default_values(rest)
 
   defp chain_default_values(_), do: {:error, :invalid_attrs}
+
+  # Mirrors the upstream deserializer: the old shape has prepared facts
+  # exactly when it carries a checksum.
+  defp prepared_facts(nil, checksum), do: {:ok, not is_nil(checksum)}
+  defp prepared_facts(flag, _) when is_boolean(flag), do: {:ok, flag}
+  defp prepared_facts(_, _), do: {:error, :invalid_attrs}
 
   defp checksum(nil), do: {:ok, nil}
 
