@@ -79,7 +79,7 @@ defmodule RujiraEx.MixProject do
   defp deps do
     [
       {:decimal, "~> 3.1 and >= 3.1.2"},
-      {:grpc, "~> 1.0"},
+      {:grpc, "~> 1.1"},
       {:protobuf, "~> 0.17.1"},
       {:telemetry, "~> 1.0"},
       {:bech32, "~> 1.0"},

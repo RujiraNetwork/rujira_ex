@@ -9,8 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Secured flows: five THORChain events that mark the steps of a `secure+`
 deposit or `secure-` withdrawal now parse into typed structs, a transaction's
 observed-tx voter can be read at a height, and secured memos can be recognised.
-No existing struct field is removed or retyped, and no dependency requirement
-changes.
+No existing struct field is removed or retyped. The `grpc` floor is raised
+past a security advisory (see Changed).
 
 ### Upgrading from 0.9.x
 
@@ -29,6 +29,10 @@ required number (`amount`, `code`, `coin_amount`, `coin_decimals`, `gas_rate`)
 or coin, is now `{:error, _}` from `Rujira.Events.parse/1` - never a silent
 `nil` or `0`. In a block, such an event keeps its slot as the generic
 `%Rujira.Events.Event{}` and is logged, as for any other malformed known event.
+
+`grpc` now requires `~> 1.1` (see Changed), so resolving 0.10.0 needs
+`mix deps.update grpc` if your lock holds `grpc` 1.0.x. An `override: true` on
+`grpc` bypasses this floor: check it resolves to 1.1.0 or later.
 
 ### Added
 
@@ -67,9 +71,16 @@ or coin, is now `{:error, _}` from `Rujira.Events.parse/1` - never a silent
   `{:ok, {:secured_deposit, address}}` for `secure+:<address>` and
   `{:ok, {:secured_withdraw, address}}` for `secure-:<address>`. The prefix is
   matched case-insensitively, the address keeps its casing and is not
-  validated, and trailing fields are ignored, as in THORNode. Any other memo
+  validated, and text after a `|` and trailing fields are ignored, as in
+  THORNode. Any other memo
   (including `nil` and `""`) is `{:error, :unsupported}`; a secured prefix
   with no address is `{:error, :invalid_memo}`. It never raises (#59).
+
+### Changed
+
+- Dependency floor raised past a security advisory: `grpc` to `~> 1.1`
+  (EEF-CVE-2026-121808, memory exhaustion via compressed Erlang terms in the
+  Erlpack codec, fixed in `grpc_core` 1.1.0). Drops `grpc` 1.0.x.
 
 ## 0.9.0
 
