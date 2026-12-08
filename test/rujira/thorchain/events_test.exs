@@ -290,4 +290,141 @@ defmodule Rujira.Thorchain.EventsTest do
     assert {:ok, %TcEvent{data: %Event{type: "unknown"}}} =
              Events.parse(event("unknown", %{}))
   end
+
+  describe "scheduled_outbound" do
+    @in_hash "090BB6A6E1Cf0000000000000000000000000000000000000000000000006F25"
+
+    defp scheduled_outbound_attrs(extra \\ %{}) do
+      Map.merge(
+        %{
+          "chain" => "ETH",
+          "to_address" => "0xAbC0000000000000000000000000000000dEf123",
+          "vault_pub_key" =>
+            "thorpub1addwnpepqvk7wkr7ltj5f2mqkmcz0h8ef4h7ytsqz4m4xls4e0e8v7aqaz6q5rkxsz4",
+          "coin_asset" => "ETH.USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7",
+          "coin_amount" => "2500000000",
+          "coin_decimals" => "6",
+          "memo" => "OUT:" <> @in_hash,
+          "gas_rate" => "1200",
+          "in_hash" => @in_hash,
+          "out_hash" => "5C418381AA00000000000000000000000000000000000000000000000000007850",
+          "module_name" => "asgard",
+          "max_gas_asset_0" => "ETH.ETH",
+          "max_gas_amount_0" => "96000",
+          "max_gas_decimals_0" => "8",
+          "mode" => "EndBlock"
+        },
+        extra
+      )
+    end
+
+    defp parse_scheduled_outbound(attrs),
+      do: Rujira.Events.parse(event("scheduled_outbound", attrs))
+
+    test "parses every field, numbers as integers" do
+      assert {:ok, %TcEvent{data: %Events.ScheduledOutbound{} = data}} =
+               parse_scheduled_outbound(scheduled_outbound_attrs())
+
+      assert data.in_hash == @in_hash
+      assert data.out_hash == "5C418381AA00000000000000000000000000000000000000000000000000007850"
+      assert data.chain == "ETH"
+      assert data.to == "0xAbC0000000000000000000000000000000dEf123"
+      assert %Coin{amount: 2_500_000_000} = data.coin
+      assert data.coin.asset.id == "ETH.USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7"
+      assert data.coin_decimals == 6
+      assert data.memo == "OUT:" <> @in_hash
+
+      assert data.vault_pub_key ==
+               "thorpub1addwnpepqvk7wkr7ltj5f2mqkmcz0h8ef4h7ytsqz4m4xls4e0e8v7aqaz6q5rkxsz4"
+
+      assert data.gas_rate == 1200
+      assert data.module_name == "asgard"
+      assert [%Coin{amount: 96_000} = gas] = data.max_gas
+      assert gas.asset.id == "ETH.ETH"
+    end
+
+    test "an empty out_hash or memo is nil, and in_hash stays set" do
+      assert {:ok, %TcEvent{data: data}} =
+               parse_scheduled_outbound(
+                 scheduled_outbound_attrs(%{"out_hash" => "", "memo" => ""})
+               )
+
+      assert %Events.ScheduledOutbound{out_hash: nil, memo: nil, in_hash: @in_hash} = data
+    end
+
+    test "max_gas is empty when no indexed entries are present" do
+      attrs =
+        Map.drop(scheduled_outbound_attrs(), [
+          "max_gas_asset_0",
+          "max_gas_amount_0",
+          "max_gas_decimals_0"
+        ])
+
+      assert {:ok, %TcEvent{data: %Events.ScheduledOutbound{max_gas: []}}} =
+               parse_scheduled_outbound(attrs)
+    end
+
+    test "max_gas keeps several entries in numeric index order" do
+      extra =
+        Map.new(
+          Enum.flat_map(1..10, fn i ->
+            [{"max_gas_asset_#{i}", "BTC~BTC"}, {"max_gas_amount_#{i}", "#{i}"}]
+          end)
+        )
+
+      assert {:ok, %TcEvent{data: %Events.ScheduledOutbound{max_gas: max_gas}}} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(extra))
+
+      assert Enum.map(max_gas, & &1.amount) == [96_000, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+      assert Enum.at(max_gas, 1).asset.id == "BTC~BTC"
+    end
+
+    test "a missing required attribute is invalid_attrs" do
+      for key <- ~w(chain to_address coin_asset coin_amount in_hash out_hash memo gas_rate) do
+        assert {:error, :invalid_attrs} =
+                 parse_scheduled_outbound(Map.delete(scheduled_outbound_attrs(), key)),
+               "expected #{key} to be required"
+      end
+    end
+
+    test "a max_gas asset without its amount is invalid_attrs" do
+      attrs = Map.delete(scheduled_outbound_attrs(), "max_gas_amount_0")
+      assert {:error, :invalid_attrs} = parse_scheduled_outbound(attrs)
+    end
+
+    test "a zero gas_rate is 0, as on a tx voter's outbound" do
+      assert {:ok, %TcEvent{data: %Events.ScheduledOutbound{gas_rate: 0}}} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"gas_rate" => "0"}))
+    end
+
+    test "an empty required number is an error, never nil" do
+      assert {:error, :invalid_integer} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"coin_decimals" => ""}))
+
+      assert {:error, :invalid_integer} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"gas_rate" => ""}))
+
+      assert {:error, _} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"coin_amount" => ""}))
+    end
+
+    test "a bad number or coin returns the parser's error" do
+      assert {:error, :invalid_integer} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"gas_rate" => "fast"}))
+
+      assert {:error, :invalid_integer} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"coin_decimals" => "x"}))
+
+      assert {:error, :invalid_amount} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"coin_amount" => "-5"}))
+
+      assert {:error, :invalid_amount} =
+               parse_scheduled_outbound(scheduled_outbound_attrs(%{"max_gas_amount_0" => "lots"}))
+
+      assert {:error, _} =
+               parse_scheduled_outbound(
+                 scheduled_outbound_attrs(%{"coin_asset" => "not an asset"})
+               )
+    end
+  end
 end

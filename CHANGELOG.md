@@ -4,6 +4,73 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.10.0
+
+Secured flows: five THORChain events that mark the steps of a `secure+`
+deposit or `secure-` withdrawal now parse into typed structs, a transaction's
+observed-tx voter can be read at a height, and secured memos can be recognised.
+No existing struct field is removed or retyped, and no dependency requirement
+changes.
+
+### Upgrading from 0.9.x
+
+One behaviour changes for existing callers:
+`secured_asset_deposit`, `secured_asset_withdraw`, `scheduled_outbound`,
+`outbound` and `refund` events used to come out of `Rujira.Events.parse/1` (and
+so out of `Rujira.Thorchain.Block.get/2`) as the generic
+`%Rujira.Events.Event{}` with their raw attribute map. They now come out as
+`%Rujira.Thorchain.Events.Event{data: <typed struct>}`. A consumer that matched
+any of these five types as `%Rujira.Events.Event{}` must match the typed structs
+instead; it no longer receives the generic event for them. No other code
+changes are required.
+
+For these five types, a missing required attribute, or an unparseable or empty
+required number (`amount`, `code`, `coin_amount`, `coin_decimals`, `gas_rate`)
+or coin, is now `{:error, _}` from `Rujira.Events.parse/1` - never a silent
+`nil` or `0`. In a block, such an event keeps its slot as the generic
+`%Rujira.Events.Event{}` and is logged, as for any other malformed known event.
+
+### Added
+
+- **Secured-asset events.** `Rujira.Thorchain.Events.SecuredAssetDeposit`
+  (`secured_asset_deposit`) and `Rujira.Thorchain.Events.SecuredAssetWithdraw`
+  (`secured_asset_withdraw`) carry `tx_id`, `asset`, `amount` (integer),
+  `rune_address` and `asset_address` (#55).
+- **Outbound and refund events.** `Rujira.Thorchain.Events.Outbound`
+  (`outbound`) carries `in_tx_id` (the inbound it settles), `id` (the outbound
+  hash), `chain`, `from`, `to`, `coins` and `memo`. `id` is `nil` when the
+  chain emits THORChain's blank tx id (64 zeros), as a native THOR outbound
+  does. `Rujira.Thorchain.Events.Refund` (`refund`) carries `id` (the refunded
+  inbound), `code` (integer), `reason` (verbatim, so a failed refund keeps
+  `fail to refund`), `chain`, `from`, `to`, `coins` and `memo`. `coins` is
+  parsed from THORNode's comma-separated coin string into `[Rujira.Coin.t()]`,
+  secured (`-`) and trade (`~`) assets included; an empty string is `[]` (#56).
+- **Scheduled outbound event.** `Rujira.Thorchain.Events.ScheduledOutbound`
+  (`scheduled_outbound`) carries `in_hash`, `out_hash` (`nil` until signed),
+  `chain`, `to`, `coin`, `coin_decimals` (integer), `memo`, `vault_pub_key`,
+  `gas_rate` (integer),
+  `module_name` and `max_gas` (a list of coins in index order) (#57).
+- In all five events, tx ids and addresses keep the chain's casing, and an
+  empty `memo` is `nil`.
+- **Observed-tx voter.** `Rujira.Thorchain.tx_voter(hash, opts)` (and
+  `tx_voter_from_id/2`) reads a transaction's `%Rujira.Thorchain.TxVoter{}`
+  at `height:` or the head, cached per `Rujira.Cache` at its height. It
+  carries `tx` (the consensus observation), `height` (consensus height: read
+  at `h`, `height == h` means consensus was reached at exactly `h`),
+  `finalised_height`, `outbound_height` (each `nil` when 0), `txs`, `actions`,
+  `out_txs`, `updated_vault` and `reverted`. **`finalised_height` is not
+  write-once**: the value read at the consensus block can move on a later
+  block, so do not treat it as final there. A tx with no voter at the height
+  is `{:error, :not_found}`, cached; a height the node cannot serve is
+  `{:error, {:height_unavailable, height}}` (#58).
+- **Secured memo parser.** `Rujira.Thorchain.Memo.parse/1` returns
+  `{:ok, {:secured_deposit, address}}` for `secure+:<address>` and
+  `{:ok, {:secured_withdraw, address}}` for `secure-:<address>`. The prefix is
+  matched case-insensitively, the address keeps its casing and is not
+  validated, and trailing fields are ignored, as in THORNode. Any other memo
+  (including `nil` and `""`) is `{:error, :unsupported}`; a secured prefix
+  with no address is `{:error, :invalid_memo}`. It never raises (#59).
+
 ## 0.9.0
 
 Additive release following the upstream rujira `feat/optimize` contracts: every

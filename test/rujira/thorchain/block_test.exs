@@ -17,6 +17,7 @@ defmodule Rujira.Thorchain.BlockTest do
   alias Rujira.Thorchain.Block.Messages.Message
   alias Rujira.Thorchain.Block.Messages.Send
   alias Rujira.Thorchain.Events.Event, as: TcEvent
+  alias Rujira.Thorchain.Events.SecuredAssetDeposit
   alias Rujira.Thorchain.Events.SetMimir
   alias Rujira.Thorchain.Events.Transfer
   alias Thorchain.Types.BlockEvent
@@ -147,6 +148,26 @@ defmodule Rujira.Thorchain.BlockTest do
                stage: :tx,
                txhash: "HASH0",
                event: %TcEvent{data: %SetMimir{key: "HALTTHORCHAIN", value: "1"}}
+             } = block_event
+    end
+
+    test "a secured-asset event in a block is parsed into its typed struct" do
+      deposit = %{
+        "tx_id" => "090BB6A6C3D3E1F0A1B2C3D4E5F60718293A4B5C6D7E8F9012345678ABCD6F25",
+        "asset" => "BTC-BTC",
+        "amount" => "1028485",
+        "rune_address" => "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0",
+        "asset_address" => "bc1qhxq6dj6q3wrv8ylwx3ypztqyzrfz9y0h6fyp7s"
+      }
+
+      assert {:ok, %Block{events: [block_event]}} =
+               Block.new(response(100_090, end_events: [event("secured_asset_deposit", deposit)]))
+
+      assert %{
+               stage: :end,
+               event: %TcEvent{
+                 data: %SecuredAssetDeposit{asset: "BTC-BTC", amount: 1_028_485}
+               }
              } = block_event
     end
 

@@ -318,7 +318,9 @@ defmodule Rujira.HeightCoverageTest do
       {:inbound_addresses, &Thorchain.inbound_addresses/1},
       {:inbound_address_from_id, &Thorchain.inbound_address_from_id("BTC", &1)},
       {:outbound_fees, &Thorchain.outbound_fees/1},
-      {:outbound_fee_from_id, &Thorchain.outbound_fee_from_id("BTC.BTC", &1)}
+      {:outbound_fee_from_id, &Thorchain.outbound_fee_from_id("BTC.BTC", &1)},
+      {:tx_voter, &Thorchain.tx_voter("ABC123", &1)},
+      {:tx_voter_from_id, &Thorchain.tx_voter_from_id("ABC123", &1)}
     ]
   end
 

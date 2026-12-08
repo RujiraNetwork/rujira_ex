@@ -12,9 +12,14 @@ defmodule Rujira.Thorchain.Events do
   alias Rujira.Thorchain.Events.Bond
   alias Rujira.Thorchain.Events.Event, as: TcEvent
   alias Rujira.Thorchain.Events.OraclePrice
+  alias Rujira.Thorchain.Events.Outbound
   alias Rujira.Thorchain.Events.PendingLiquidity
   alias Rujira.Thorchain.Events.Rebond
+  alias Rujira.Thorchain.Events.Refund
   alias Rujira.Thorchain.Events.Rewards
+  alias Rujira.Thorchain.Events.ScheduledOutbound
+  alias Rujira.Thorchain.Events.SecuredAssetDeposit
+  alias Rujira.Thorchain.Events.SecuredAssetWithdraw
   alias Rujira.Thorchain.Events.SetMimir
   alias Rujira.Thorchain.Events.Swap
   alias Rujira.Thorchain.Events.Transfer
@@ -41,5 +46,10 @@ defmodule Rujira.Thorchain.Events do
   defp new("rewards", attrs), do: Rewards.new(attrs)
   defp new("affiliate_fee", attrs), do: AffiliateFee.new(attrs)
   defp new("set_mimir", attrs), do: SetMimir.new(attrs)
+  defp new("scheduled_outbound", attrs), do: ScheduledOutbound.new(attrs)
+  defp new("outbound", attrs), do: Outbound.new(attrs)
+  defp new("refund", attrs), do: Refund.new(attrs)
+  defp new("secured_asset_deposit", attrs), do: SecuredAssetDeposit.new(attrs)
+  defp new("secured_asset_withdraw", attrs), do: SecuredAssetWithdraw.new(attrs)
   defp new(_, _), do: :pass
 end

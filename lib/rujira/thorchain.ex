@@ -20,6 +20,7 @@ defmodule Rujira.Thorchain do
   alias Rujira.Thorchain.Network
   alias Rujira.Thorchain.OutboundFee
   alias Rujira.Thorchain.Pool
+  alias Rujira.Thorchain.TxVoter
 
   # --- Block ---
 
@@ -52,6 +53,11 @@ defmodule Rujira.Thorchain do
   defdelegate inbound_address_from_id(id, opts \\ []), to: InboundAddress, as: :from_id
   defdelegate outbound_fees(opts \\ []), to: OutboundFee, as: :list
   defdelegate outbound_fee_from_id(id, opts \\ []), to: OutboundFee, as: :from_id
+
+  # --- Observed-tx voter ---
+
+  defdelegate tx_voter(hash, opts \\ []), to: TxVoter, as: :get
+  defdelegate tx_voter_from_id(id, opts \\ []), to: TxVoter, as: :from_id
 
   # --- Address ---
 
