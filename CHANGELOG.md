@@ -4,7 +4,28 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.11.0
+
+In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE
+v3.3.1, Ghost vault v1.2.0 and thorchain-swap v1.5.0. An oracle-priced FIN
+order now parses while its oracle has no price.
+
+### Upgrading from 0.10.x
+
+Three values can reach a caller that could not before:
+
+- `Rujira.Fin.Order`'s `rate`, `offer_value`, `remaining_value` and
+  `filled_value` are `nil` while the order's oracle has no price. The read used
+  to raise, so only code that does math on these fields needs a `nil` case.
+- `Rujira.Brune.Node`'s `status` can be `:unknown`. An exhaustive match on the
+  status, or an enum built from it, needs the new value.
+- A Ghost vault's `transfer_debt` event is a
+  `Rujira.Ghost.Vault.Events.TransferDebt`, no longer a generic
+  `%Rujira.Events.Event{}` in the vault envelope.
+
+`decimal` and the optional `mint` have higher floors (see Changed), so
+resolving 0.11.0 needs `mix deps.update decimal mint hpax` if your lock holds
+older ones. An `override: true` on either bypasses its floor.
 
 ### Added
 
@@ -36,6 +57,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `nil`.
 - A bRUNE node with the contract's `unknown` status is `status: :unknown`. It
   used to fail the whole pool state with `{:error, :invalid_status}`.
+
+### Changed
+
+- Dependency floors raised past their security advisories: `decimal` to
+  `~> 3.2 and >= 3.2.1` (EEF-CVE-2026-137152) and the optional `mint` to
+  `~> 1.12` (EEF-CVE-2026-144982, a skipped TLS hostname check, and five
+  resource-exhaustion advisories). `hpax`, which `mint` brings in, has three of
+  its own fixed in 1.1.1. Drops `decimal` 3.1.x and 3.2.0, and `mint` below
+  1.12.
 
 ## 0.10.0
 

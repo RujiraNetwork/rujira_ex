@@ -1,7 +1,7 @@
 defmodule RujiraEx.MixProject do
   use Mix.Project
 
-  @version "0.10.0"
+  @version "0.11.0"
   @source_url "https://github.com/RujiraNetwork/rujira_ex"
 
   def project do
@@ -78,7 +78,7 @@ defmodule RujiraEx.MixProject do
 
   defp deps do
     [
-      {:decimal, "~> 3.1 and >= 3.1.2"},
+      {:decimal, "~> 3.2 and >= 3.2.1"},
       {:grpc, "~> 1.1"},
       {:protobuf, "~> 0.17.1"},
       {:telemetry, "~> 1.0"},
@@ -91,7 +91,7 @@ defmodule RujiraEx.MixProject do
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       # optional: the transport under `:mint_web_socket`, and the gRPC client adapter
       # scripts/refresh_chain_assets.exs needs
-      {:mint, "~> 1.9", optional: true}
+      {:mint, "~> 1.12", optional: true}
     ]
   end
 end
