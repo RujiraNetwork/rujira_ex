@@ -38,6 +38,18 @@ defmodule Rujira.Fin.MarketMaker.QuoteTest do
       assert size.amount == 1_000_000
     end
 
+    test "preflight is false when the maker omits it, and kept when served", ctx do
+      context = %{address: "thor1mm", offer: ctx.btc, ask: ctx.rune}
+      attrs = %{"price" => "1.5", "size" => "1000000", "data" => nil}
+
+      assert {:ok, %Quote{preflight: false}} = Quote.new(context, attrs)
+
+      assert {:ok, %Quote{preflight: true}} =
+               Quote.new(context, Map.put(attrs, "preflight", true))
+
+      assert {:error, :invalid_attrs} = Quote.new(context, Map.put(attrs, "preflight", "true"))
+    end
+
     test "errors on missing fields" do
       assert {:error, :invalid_attrs} = Quote.new(%{}, %{})
     end

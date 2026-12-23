@@ -6,6 +6,9 @@ defmodule Rujira.Fin.MarketMaker.Quote do
   both `rujira-thorchain-swap` and `rujira-brune` contracts, hence this module
   is shared rather than owned by either protocol.
 
+  `preflight` says the maker asks FIN to check the exact fill with it before
+  committing. Makers that do not ask omit the field, which reads as `false`.
+
   Struct, construction, and queries. Use each protocol's own facade
   (`Rujira.ThorchainSwap`, etc.) as the public API.
   """
@@ -21,14 +24,15 @@ defmodule Rujira.Fin.MarketMaker.Quote do
 
   # --- Struct ---
 
-  defstruct address: nil, offer: nil, ask: nil, price: Decimal.new(0), size: nil
+  defstruct address: nil, offer: nil, ask: nil, price: Decimal.new(0), size: nil, preflight: false
 
   @type t :: %__MODULE__{
           address: String.t() | nil,
           offer: Asset.t() | nil,
           ask: Asset.t() | nil,
           price: Decimal.t(),
-          size: Coin.t() | nil
+          size: Coin.t() | nil,
+          preflight: boolean()
         }
 
   # --- Construction ---
@@ -36,17 +40,19 @@ defmodule Rujira.Fin.MarketMaker.Quote do
   @spec new(map(), map() | nil) :: {:ok, t()} | {:error, term()}
   def new(
         %{address: address, offer: %Asset{} = offer, ask: %Asset{} = ask},
-        %{"price" => price, "size" => size}
+        %{"price" => price, "size" => size} = attrs
       ) do
     with {:ok, price} <- Math.to_decimal(price),
-         {:ok, size} <- Amount.new(size) do
+         {:ok, size} <- Amount.new(size),
+         {:ok, preflight} <- preflight(Map.get(attrs, "preflight", false)) do
       {:ok,
        %__MODULE__{
          address: address,
          offer: offer,
          ask: ask,
          price: price,
-         size: Coin.new(ask, size)
+         size: Coin.new(ask, size),
+         preflight: preflight
        }}
     end
   end
@@ -93,6 +99,9 @@ defmodule Rujira.Fin.MarketMaker.Quote do
   end
 
   # --- Private ---
+
+  defp preflight(value) when is_boolean(value), do: {:ok, value}
+  defp preflight(_), do: {:error, :invalid_attrs}
 
   defp fetch(address, offer_denom, ask_denom, min_price, opts) do
     Contracts.query_state_smart(

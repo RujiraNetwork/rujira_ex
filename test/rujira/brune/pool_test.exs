@@ -85,6 +85,13 @@ defmodule Rujira.Brune.PoolTest do
       assert Decimal.equal?(range.step, Decimal.new("0.05"))
     end
 
+    test "minimum_bond_fallback is nil before v3.3.0, and set from it on" do
+      assert {:ok, %Pool{minimum_bond_fallback: nil}} = Pool.new(config())
+
+      assert {:ok, %Pool{minimum_bond_fallback: 100_000_000_000_000}} =
+               Pool.new(config(%{"minimum_bond_fallback" => "100000000000000"}))
+    end
+
     test "parses a time-based quarantine" do
       assert {:ok, %Pool{quarantine: {:time, 1_700_000_000}}} =
                Pool.new(config(%{"quarantine" => %{"time" => 1_700_000_000}}))

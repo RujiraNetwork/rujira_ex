@@ -11,6 +11,7 @@ defmodule Rujira.Ghost.Vault.Events do
   alias Rujira.Ghost.Vault.Events.Deposit
   alias Rujira.Ghost.Vault.Events.Event, as: VaultEvent
   alias Rujira.Ghost.Vault.Events.Repay
+  alias Rujira.Ghost.Vault.Events.TransferDebt
   alias Rujira.Ghost.Vault.Events.Withdraw
 
   @spec parse(Event.t()) :: {:ok, VaultEvent.t()} | {:error, term()}
@@ -34,5 +35,6 @@ defmodule Rujira.Ghost.Vault.Events do
   defp new("withdraw", attrs), do: Withdraw.new(attrs)
   defp new("borrow", attrs), do: Borrow.new(attrs)
   defp new("repay", attrs), do: Repay.new(attrs)
+  defp new("transfer_debt", attrs), do: TransferDebt.new(attrs)
   defp new(_, _), do: :pass
 end

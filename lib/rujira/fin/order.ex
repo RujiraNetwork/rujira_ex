@@ -16,6 +16,11 @@ defmodule Rujira.Fin.Order do
 
   An order the pair does not hold is `{:error, :not_found}`, cached as the fact
   it is under that order's own sources rather than re-read every time.
+
+  The contract serves `rate: null` for an oracle-priced order while its oracle
+  has no price, such as a pool that is halted. `rate` is then `nil`, and so are
+  `offer_value`, `remaining_value` and `filled_value`, which need one. The
+  amounts themselves are always set.
   """
 
   alias Rujira.Amount
@@ -55,14 +60,14 @@ defmodule Rujira.Fin.Order do
           owner: String.t() | nil,
           side: side | nil,
           price: Price.order() | nil,
-          rate: Decimal.t(),
+          rate: Decimal.t() | nil,
           updated_at: DateTime.t() | nil,
           offer: Amount.t(),
-          offer_value: Amount.t(),
+          offer_value: Amount.t() | nil,
           remaining: Amount.t(),
-          remaining_value: Amount.t(),
+          remaining_value: Amount.t() | nil,
           filled: Amount.t(),
-          filled_value: Amount.t(),
+          filled_value: Amount.t() | nil,
           type: type_order | nil,
           deviation: deviation
         }
@@ -314,6 +319,7 @@ defmodule Rujira.Fin.Order do
   defp take(orders, nil), do: orders
   defp take(orders, n), do: Enum.take(orders, n)
 
+  defp value(_amount, nil, _side), do: nil
   defp value(amount, rate, :base), do: Math.mul_floor(amount, rate)
   defp value(amount, rate, :quote), do: Math.div_floor(amount, rate)
 

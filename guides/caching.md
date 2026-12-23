@@ -299,6 +299,7 @@ uncached error depends on whether the entity has an empty form:
 | FIN dynamic ranges | `{:contract, fin}` | Range query handlers take only storage with no env or oracle (rujira-fin `ranges/query.rs` on the dynamic-range branch); the struct exposes only the stored `aep`. |
 | Revenue `status` | `{:contract, revenue}` | Reads `Action::last(deps.storage)` (rujira-revenue `src/contract.rs:201-203`). |
 | ThorchainSwap `markets` / `vaults` | `{:contract, thorchain-swap}` | Storage ranges over `MARKETS` / `VAULTS` (rujira-thorchain-swap `src/contract.rs:257-273`); only `quote` reads the vault through the querier and is refreshed every block. |
+| ThorchainSwap `pair_pricing` | `{:contract, thorchain-swap}` | Reads only the config and `PAIR_PRICING` (rujira-thorchain-swap `src/pricing.rs`). |
 
 Each of these reads depends on a single contract; the `{:contract, address}` source is complete — no oracle, environment, or per-block dependency lies hidden in its implementation.
 

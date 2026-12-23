@@ -25,7 +25,7 @@ defmodule Rujira.Brune.NodeTest do
     end
 
     test "parses every recognised status" do
-      for status <- ~w(whitelisted standby ready active disabled) do
+      for status <- ~w(unknown whitelisted standby ready active disabled) do
         assert {:ok, %Node{status: parsed}} = Node.new(attrs(%{"status" => status}))
         assert parsed == String.to_existing_atom(status)
       end

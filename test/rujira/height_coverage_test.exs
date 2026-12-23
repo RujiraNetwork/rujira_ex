@@ -291,6 +291,7 @@ defmodule Rujira.HeightCoverageTest do
       {:list_strategies, &ThorchainSwap.list_strategies/1},
       {:load_strategy, &ThorchainSwap.load_strategy(strategy(), &1)},
       {:strategy_from_id, &ThorchainSwap.strategy_from_id("thor1strategy", &1)},
+      {:pair_pricing, &ThorchainSwap.pair_pricing("thor1strategy", rune(), ruji(), &1)},
       {:quote, &ThorchainSwap.quote("thor1strategy", rune(), ruji(), nil, &1)}
     ]
   end

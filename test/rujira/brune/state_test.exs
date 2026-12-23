@@ -88,6 +88,26 @@ defmodule Rujira.Brune.StateTest do
       assert Decimal.equal?(state.revenue.fee_rate, Decimal.new("0.02"))
     end
 
+    test "due is nil before v3.3.0, and floored to an amount from it on" do
+      assert {:ok, %State{revenue: %Revenue{due: nil}}} = State.new(state_attrs())
+
+      # The mainnet reply at contract version 3.3.0.
+      revenue = %{
+        "pending" => "3228171587251",
+        "due" => "20.470781217043348459",
+        "fee_rate" => "5466640.679348998375645541",
+        "timestamp" => "1797994348506817571"
+      }
+
+      assert {:ok, %State{revenue: %Revenue{pending: 3_228_171_587_251, due: 20}}} =
+               State.new(state_attrs(%{"revenue" => revenue}))
+    end
+
+    test "a due that is not a number is an error" do
+      revenue = Map.put(Map.fetch!(state_attrs(), "revenue"), "due", "bad")
+      assert {:error, :invalid_amount} = State.new(state_attrs(%{"revenue" => revenue}))
+    end
+
     test "errors on missing fields" do
       assert {:error, :invalid_attrs} = State.new(%{})
     end

@@ -26,11 +26,22 @@ defmodule Rujira.Brune.State do
   end
 
   defmodule Revenue do
-    @moduledoc "Pending and collected revenue awaiting distribution to nodes."
-    defstruct pending: 0, fee_rate: Decimal.new(0), timestamp: nil
+    @moduledoc """
+    Revenue the pool holds for its staking contract.
+
+    `pending` is everything not yet paid out. `due` is the part of it already
+    accrued, payable as soon as the pool's liquid surplus permits. `due` is
+    `nil` before v3.3.0, which does not serve it.
+
+    v3.3.0 also changed the RUNE the pool reserves from its bids: the surplus
+    alone, where earlier versions reserved the larger of `pending` and the
+    surplus. A `nil` `due` therefore tells the two rules apart at any height.
+    """
+    defstruct pending: 0, due: nil, fee_rate: Decimal.new(0), timestamp: nil
 
     @type t :: %__MODULE__{
             pending: Rujira.Amount.t(),
+            due: Rujira.Amount.t() | nil,
             fee_rate: Decimal.t(),
             timestamp: DateTime.t() | nil
           }
@@ -106,12 +117,13 @@ defmodule Rujira.Brune.State do
 
   defp nodes(_), do: {:error, :invalid_attrs}
 
-  defp revenue(%{"pending" => pending, "fee_rate" => fee_rate, "timestamp" => timestamp}) do
+  defp revenue(%{"pending" => pending, "fee_rate" => fee_rate, "timestamp" => timestamp} = attrs) do
     with {:ok, pending} <- Amount.new(pending),
+         {:ok, due} <- attrs |> Map.get("due") |> Amount.new(),
          {:ok, fee_rate} <- Math.to_decimal(fee_rate),
          {:ok, timestamp} <- Math.to_integer(timestamp),
          {:ok, timestamp} <- DateTime.from_unix(timestamp, :nanosecond) do
-      {:ok, %Revenue{pending: pending, fee_rate: fee_rate, timestamp: timestamp}}
+      {:ok, %Revenue{pending: pending, due: due, fee_rate: fee_rate, timestamp: timestamp}}
     end
   end
 

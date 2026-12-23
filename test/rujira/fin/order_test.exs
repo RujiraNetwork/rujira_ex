@@ -130,6 +130,35 @@ defmodule Rujira.Fin.OrderTest do
     end
   end
 
+  describe "new/2 with no oracle price" do
+    test "a null rate leaves the rate and the values nil and keeps the amounts" do
+      for side <- ["base", "quote"] do
+        attrs = %{
+          "owner" => "thor1owner",
+          "side" => side,
+          "price" => %{"oracle" => 5},
+          "rate" => nil,
+          "updated_at" => "1700000000000000000",
+          "offer" => "200000000",
+          "remaining" => "150000000",
+          "filled" => "50000000"
+        }
+
+        assert {:ok,
+                %Order{
+                  type: :oracle,
+                  rate: nil,
+                  offer: 200_000_000,
+                  offer_value: nil,
+                  remaining: 150_000_000,
+                  remaining_value: nil,
+                  filled: 50_000_000,
+                  filled_value: nil
+                }} = Order.new(%{address: "thor1pair"}, attrs)
+      end
+    end
+  end
+
   describe "filled_fee/2" do
     test "charges the filled amount the pair's maker fee, rounded up" do
       # 50_000_001 * 0.0015 = 75_000.0015 -> ceil 75_001 (floor would be 75_000)

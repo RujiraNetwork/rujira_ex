@@ -12,6 +12,7 @@ defmodule Rujira.ThorchainSwap do
   """
 
   alias Rujira.Fin.MarketMaker.Quote
+  alias Rujira.ThorchainSwap.PairPricing
   alias Rujira.ThorchainSwap.Strategy
 
   # --- Strategy ---
@@ -20,6 +21,10 @@ defmodule Rujira.ThorchainSwap do
   defdelegate list_strategies(opts \\ []), to: Strategy, as: :list
   defdelegate load_strategy(strategy, opts \\ []), to: Strategy, as: :load
   defdelegate strategy_from_id(id, opts \\ []), to: Strategy, as: :from_id
+
+  # --- Pair pricing ---
+
+  defdelegate pair_pricing(address, asset_a, asset_b, opts \\ []), to: PairPricing, as: :query
 
   # --- Quote ---
 

@@ -2,6 +2,9 @@ defmodule Rujira.Brune.Node do
   @moduledoc """
   A single THORChain node tracked by a rujira-brune pool.
 
+  `status` is `:unknown` when THORNode reports a status the contract does not
+  recognise.
+
   Struct and construction. Use `Rujira.Brune` as the public API.
   """
 
@@ -20,7 +23,7 @@ defmodule Rujira.Brune.Node do
             node: %{}
 
   @type status ::
-          :whitelisted | :standby | :ready | :active | :disabled
+          :unknown | :whitelisted | :standby | :ready | :active | :disabled
 
   @type t :: %__MODULE__{
           addr: String.t() | nil,
@@ -69,6 +72,7 @@ defmodule Rujira.Brune.Node do
 
   # --- Private ---
 
+  defp status("unknown"), do: {:ok, :unknown}
   defp status("whitelisted"), do: {:ok, :whitelisted}
   defp status("standby"), do: {:ok, :standby}
   defp status("ready"), do: {:ok, :ready}

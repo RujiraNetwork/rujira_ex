@@ -7,6 +7,7 @@ defmodule Rujira.Ghost.Vault.EventsTest do
   alias Rujira.Ghost.Vault.Events.Deposit
   alias Rujira.Ghost.Vault.Events.Event, as: VaultEvent
   alias Rujira.Ghost.Vault.Events.Repay
+  alias Rujira.Ghost.Vault.Events.TransferDebt
   alias Rujira.Ghost.Vault.Events.Withdraw
 
   defp parse(type, attrs) do
@@ -59,6 +60,31 @@ defmodule Rujira.Ghost.Vault.EventsTest do
                  "amount" => "100",
                  "shares" => "100"
                })
+    end
+  end
+
+  describe "transfer_debt" do
+    @transfer_debt %{
+      "borrower" => "thor1b",
+      "target" => "thor1t",
+      "amount" => "40",
+      "shares" => "39.5"
+    }
+
+    test "names both borrowers and parses shares as a decimal" do
+      assert {:ok, %VaultEvent{address: "thor1abc", data: data}} =
+               parse("wasm-rujira-ghost-vault/transfer_debt", @transfer_debt)
+
+      assert %TransferDebt{borrower: "thor1b", target: "thor1t", amount: 40} = data
+      assert Decimal.equal?(data.shares, Decimal.new("39.5"))
+    end
+
+    test "errors without a target" do
+      assert {:error, :invalid_attrs} =
+               parse(
+                 "wasm-rujira-ghost-vault/transfer_debt",
+                 Map.delete(@transfer_debt, "target")
+               )
     end
   end
 

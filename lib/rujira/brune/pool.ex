@@ -4,6 +4,10 @@ defmodule Rujira.Brune.Pool do
   permissionless set of THORChain nodes bonded and rewarded through the
   contract.
 
+  `minimum_bond_fallback` is the node bond, in RUNE, the contract assumes while
+  THORChain's `MinimumBondInRune` is unset. It is `nil` before v3.3.0, which
+  does not serve it.
+
   Struct, construction, and queries. Use `Rujira.Brune` as the public API.
   """
 
@@ -57,6 +61,7 @@ defmodule Rujira.Brune.Pool do
             revenue_smear: 0,
             quarantine: {:height, 0},
             nodes_cache_ttl: 0,
+            minimum_bond_fallback: nil,
             max_bond: 0,
             max_effective_bond: 0,
             mint_cap: 0,
@@ -77,6 +82,7 @@ defmodule Rujira.Brune.Pool do
           revenue_smear: integer(),
           quarantine: quarantine(),
           nodes_cache_ttl: integer(),
+          minimum_bond_fallback: Amount.t() | nil,
           max_bond: Amount.t(),
           max_effective_bond: Amount.t(),
           mint_cap: Amount.t(),
@@ -86,28 +92,32 @@ defmodule Rujira.Brune.Pool do
   # --- Construction ---
 
   @spec new(map()) :: {:ok, t()} | {:error, term()}
-  def new(%{
-        "address" => address,
-        "fin_contract" => fin_contract,
-        "stake_contract" => stake_contract,
-        "token_id" => token_id,
-        "target_utilization" => target_utilization,
-        "min_node_fee" => min_node_fee,
-        "range" => range,
-        "permissionless" => permissionless,
-        "revenue_smear" => revenue_smear,
-        "quarantine" => quarantine,
-        "nodes_cache_ttl" => nodes_cache_ttl,
-        "max_bond" => max_bond,
-        "max_effective_bond" => max_effective_bond,
-        "mint_cap" => mint_cap
-      }) do
+  def new(
+        %{
+          "address" => address,
+          "fin_contract" => fin_contract,
+          "stake_contract" => stake_contract,
+          "token_id" => token_id,
+          "target_utilization" => target_utilization,
+          "min_node_fee" => min_node_fee,
+          "range" => range,
+          "permissionless" => permissionless,
+          "revenue_smear" => revenue_smear,
+          "quarantine" => quarantine,
+          "nodes_cache_ttl" => nodes_cache_ttl,
+          "max_bond" => max_bond,
+          "max_effective_bond" => max_effective_bond,
+          "mint_cap" => mint_cap
+        } = attrs
+      ) do
     with {:ok, target_utilization} <- Math.to_decimal(target_utilization),
          {:ok, min_node_fee} <- Math.to_decimal(min_node_fee),
          {:ok, range} <- Range.new(range),
          {:ok, revenue_smear} <- Math.to_integer(revenue_smear),
          {:ok, quarantine} <- quarantine(quarantine),
          {:ok, nodes_cache_ttl} <- Math.to_integer(nodes_cache_ttl),
+         {:ok, minimum_bond_fallback} <-
+           attrs |> Map.get("minimum_bond_fallback") |> Amount.new(),
          {:ok, max_bond} <- Amount.new(max_bond),
          {:ok, max_effective_bond} <- Amount.new(max_effective_bond),
          {:ok, mint_cap} <- Amount.new(mint_cap),
@@ -126,6 +136,7 @@ defmodule Rujira.Brune.Pool do
          revenue_smear: revenue_smear,
          quarantine: quarantine,
          nodes_cache_ttl: nodes_cache_ttl,
+         minimum_bond_fallback: minimum_bond_fallback,
          max_bond: max_bond,
          max_effective_bond: max_effective_bond,
          mint_cap: mint_cap

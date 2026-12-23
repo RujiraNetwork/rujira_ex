@@ -13,6 +13,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   dropped before. It is `nil` for strategies before v1.5.0, which do not serve
   it; a served value that is not a non-negative integer is
   `{:error, :invalid_attrs}`.
+- `Rujira.ThorchainSwap.pair_pricing/4` reads what a v1.5.0 strategy charges on
+  one pair, as a `Rujira.ThorchainSwap.PairPricing`: the `reserve_fee` and
+  `spread_bps` in force, and the pair's own overrides, `nil` where it inherits
+  the strategy's.
+- `Rujira.Ghost.Vault.Events.TransferDebt`: the `transfer_debt` event of a
+  v1.2.0 Ghost vault, which moves debt from one borrower to another. It used to
+  come out as a generic `%Rujira.Events.Event{}` in the vault envelope. No
+  `Borrow` or `Repay` accompanies it, so a consumer that tracks debt by those
+  two must handle it as well.
+- `Rujira.Brune.State.Revenue` has a `due` field, the accrued part of `pending`,
+  and `Rujira.Brune.Pool` a `minimum_bond_fallback` field. Both are `nil` for a
+  pool before v3.3.0.
+- `Rujira.Fin.MarketMaker.Quote` has a `preflight` field, `false` when the maker
+  does not serve it.
+
+### Fixed
+
+- `Rujira.Fin.Order` no longer raises on an oracle-priced order whose oracle has
+  no price, such as a halted pool. Its `rate`, `offer_value`, `remaining_value`
+  and `filled_value` are `nil`, so a consumer that does math on them must handle
+  `nil`.
+- A bRUNE node with the contract's `unknown` status is `status: :unknown`. It
+  used to fail the whole pool state with `{:error, :invalid_status}`.
 
 ## 0.10.0
 
