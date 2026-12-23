@@ -66,7 +66,45 @@ defmodule Rujira.ThorchainSwap.StrategyTest do
     }
   end
 
+  # The mainnet reply of the VS v2 strategy at contract version 1.5.0.
+  defp config(:v1_5_0) do
+    %{
+      "address" => "thor1prh3ue5nd4he254eyg3vq4lxvzed65afp9prv9qvdl2cwfq6xcnqah3aet",
+      "max_stream_length" => 1,
+      "stream_step_ratio" => "1",
+      "spread_bps" => 10,
+      "max_borrow_ratio" => "0.25",
+      "min_borrow_amount" => "100",
+      "reserve_fee" => "0.007",
+      "fee" => ["0.00025", "thor1gm8q2gr25nzzsxzdp2mpja4hyvyhjlr4s6krcsgv2y953uu0js3qhwpus7"],
+      "arb_guard" => "thor1n5a08r0zvmqca39ka2tgwlkjy9ugalutk7fjpzptfppqcccnat2ska5t4g",
+      "max_quote_tiers" => 3
+    }
+  end
+
   describe "new/1" do
+    test "parses a v1.5.0 config, keeping its max_quote_tiers" do
+      assert {:ok,
+              %Strategy{
+                spread_bps: 10,
+                arb_guard: "thor1n5a08r0zvmqca39ka2tgwlkjy9ugalutk7fjpzptfppqcccnat2ska5t4g",
+                max_quote_tiers: 3
+              }} = Strategy.new(config(:v1_5_0))
+    end
+
+    test "a config from before v1.5.0 has a nil max_quote_tiers" do
+      for version <- [:v0_0_1, :v0_0_6, :v1_0_0, :v1_1_0, :v1_2_0, :v1_4_0] do
+        assert {:ok, %Strategy{max_quote_tiers: nil}} = version |> config() |> Strategy.new()
+      end
+    end
+
+    test "a max_quote_tiers that is not a non-negative integer is an error" do
+      for bad <- ["bad", "3", -1, 1.5, nil, [3], true] do
+        assert {:error, :invalid_attrs} =
+                 config(:v1_5_0) |> Map.put("max_quote_tiers", bad) |> Strategy.new()
+      end
+    end
+
     test "parses a v1.4.0 config, keeping its arb_guard" do
       assert {:ok,
               %Strategy{
@@ -179,7 +217,7 @@ defmodule Rujira.ThorchainSwap.StrategyTest do
     end
 
     test "errors when a field every shape carries is missing" do
-      for version <- [:v0_0_1, :v0_0_6, :v1_0_0, :v1_1_0, :v1_2_0, :v1_4_0] do
+      for version <- [:v0_0_1, :v0_0_6, :v1_0_0, :v1_1_0, :v1_2_0, :v1_4_0, :v1_5_0] do
         assert {:error, :invalid_attrs} =
                  version |> config() |> Map.delete("reserve_fee") |> Strategy.new()
       end

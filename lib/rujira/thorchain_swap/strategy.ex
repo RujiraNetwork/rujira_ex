@@ -9,20 +9,25 @@ defmodule Rujira.ThorchainSwap.Strategy do
   height serves the shape of the code it ran then. Fields a shape does not
   carry are `nil`:
 
-  | Contract          | `min_slip_bps` | `fee`, `fee_address` | `min_borrow_amount` | `spread_bps` | `arb_guard`     |
-  | ----------------- | -------------- | -------------------- | ------------------- | ------------ | --------------- |
-  | before v0.0.6     | set            | `nil`                | `nil`               | `nil`        | `nil`           |
-  | v0.0.6 to v0.x    | `nil`          | `nil`                | `nil`               | `nil`        | `nil`           |
-  | v1.0.x            | `nil`          | set                  | `nil`               | `nil`        | `nil`           |
-  | v1.1.x            | `nil`          | set                  | set                 | `nil`        | `nil`           |
-  | v1.2.0 to v1.3.x  | `nil`          | set                  | set                 | set          | `nil`           |
-  | v1.4.0 and later  | `nil`          | set                  | set                 | set          | set, or `nil`   |
+  | Contract          | `min_slip_bps` | `fee`, `fee_address` | `min_borrow_amount` | `spread_bps` | `arb_guard`     | `max_quote_tiers` |
+  | ----------------- | -------------- | -------------------- | ------------------- | ------------ | --------------- | ----------------- |
+  | before v0.0.6     | set            | `nil`                | `nil`               | `nil`        | `nil`           | `nil`             |
+  | v0.0.6 to v0.x    | `nil`          | `nil`                | `nil`               | `nil`        | `nil`           | `nil`             |
+  | v1.0.x            | `nil`          | set                  | `nil`               | `nil`        | `nil`           | `nil`             |
+  | v1.1.x            | `nil`          | set                  | set                 | `nil`        | `nil`           | `nil`             |
+  | v1.2.0 to v1.3.x  | `nil`          | set                  | set                 | set          | `nil`           | `nil`             |
+  | v1.4.x            | `nil`          | set                  | set                 | set          | set, or `nil`   | `nil`             |
+  | v1.5.0 and later  | `nil`          | set                  | set                 | set          | set, or `nil`   | set               |
 
   `arb_guard` is the address of the strategy's `rujira-thorchain-arb` guard
   (VS v2). From v1.4.0 the contract may serve it as `null` when no guard is
   configured, which reads as `nil`, the same as a shape without the key. An
   `arb_guard` that is neither an address string nor `null` is
   `{:error, :invalid_attrs}`.
+
+  `max_quote_tiers` is how many price tiers the strategy quotes in one FIN maker
+  commitment. A `nil` says the shape does not serve it, not that the limit is
+  one. Anything but a non-negative integer is `{:error, :invalid_attrs}`.
 
   `Rujira.Contracts.version/2` reads the contract version itself.
   """
@@ -56,6 +61,7 @@ defmodule Rujira.ThorchainSwap.Strategy do
             fee: nil,
             fee_address: nil,
             arb_guard: nil,
+            max_quote_tiers: nil,
             markets: :not_loaded,
             vaults: :not_loaded,
             quarantined_vaults: []
@@ -73,6 +79,7 @@ defmodule Rujira.ThorchainSwap.Strategy do
           fee: Decimal.t() | nil,
           fee_address: String.t() | nil,
           arb_guard: String.t() | nil,
+          max_quote_tiers: non_neg_integer() | nil,
           markets: :not_loaded | [String.t()],
           vaults: :not_loaded | [Vault.t()],
           quarantined_vaults: [Vault.t()]
@@ -82,9 +89,16 @@ defmodule Rujira.ThorchainSwap.Strategy do
 
   @spec new(map()) :: {:ok, t()} | {:error, term()}
 
-  # v1.4.0 and later: adds `arb_guard`, an address or `null`.
+  # v1.5.0 and later: adds `max_quote_tiers`.
+  def new(%{"spread_bps" => _, "arb_guard" => arb_guard, "max_quote_tiers" => tiers} = attrs)
+      when (is_binary(arb_guard) or is_nil(arb_guard)) and is_integer(tiers) and tiers >= 0 and
+             not is_map_key(attrs, "min_slip_bps"),
+      do: spread(attrs, arb_guard: arb_guard, max_quote_tiers: tiers)
+
+  # v1.4.x: adds `arb_guard`, an address or `null`.
   def new(%{"spread_bps" => _, "arb_guard" => arb_guard} = attrs)
-      when (is_binary(arb_guard) or is_nil(arb_guard)) and not is_map_key(attrs, "min_slip_bps"),
+      when (is_binary(arb_guard) or is_nil(arb_guard)) and
+             not is_map_key(attrs, "min_slip_bps") and not is_map_key(attrs, "max_quote_tiers"),
       do: spread(attrs, arb_guard: arb_guard)
 
   # v1.2.0 to v1.3.x: adds `spread_bps`.

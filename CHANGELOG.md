@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `Rujira.ThorchainSwap.Strategy` has a `max_quote_tiers` field: how many price
+  tiers a v1.5.0 strategy quotes in one FIN maker commitment. It was silently
+  dropped before. It is `nil` for strategies before v1.5.0, which do not serve
+  it; a served value that is not a non-negative integer is
+  `{:error, :invalid_attrs}`.
+
 ## 0.10.0
 
 Secured flows: five THORChain events that mark the steps of a `secure+`
