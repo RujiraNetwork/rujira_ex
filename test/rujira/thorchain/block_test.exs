@@ -522,6 +522,39 @@ defmodule Rujira.Thorchain.BlockTest do
     end
   end
 
+  describe "an outbound that moves RUJI" do
+    test "is typed although the node cannot serve x/ruji's metadata" do
+      height = 100_029
+
+      outbound =
+        event("outbound", %{
+          "in_tx_id" => String.duplicate("A", 64),
+          "id" => String.duplicate("0", 64),
+          "chain" => "THOR",
+          "from" => "thor1from",
+          "to" => "thor1to",
+          "coin" => "48902861118 THOR.RUJI",
+          "memo" => "OUT:" <> String.duplicate("A", 64)
+        })
+
+      MockNode.expect(fn
+        %QueryBlockRequest{} ->
+          {:ok, response(height, end_events: [outbound])}
+
+        %QueryDenomMetadataRequest{} ->
+          {:error, %GRPC.RPCError{status: 14, message: "upstream connect error"}}
+      end)
+
+      assert {:ok, %Block{events: [%{event: %TcEvent{data: data}}]}} = Block.get(height)
+
+      assert %Rujira.Thorchain.Events.Outbound{coins: [%{amount: 48_902_861_118, asset: asset}]} =
+               data
+
+      assert %{id: "THOR.RUJI", metadata: nil} = asset
+      refute_received {:mock_node, %QueryDenomMetadataRequest{}, _}
+    end
+  end
+
   describe "a node read that fails while parsing a message" do
     test "fails the block, caches nothing, and the next healthy read is fully typed" do
       height = 100_040

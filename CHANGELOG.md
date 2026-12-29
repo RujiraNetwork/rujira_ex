@@ -4,6 +4,49 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Upgrading
+
+- A THORChain event's coin of `THOR.RUJI` carries `metadata: nil` (see
+  Changed). Code that reads the name, decimals or icon off the asset of a
+  parsed `swap`, `outbound`, `refund`, `bond`, `rebond` or `withdraw` coin
+  calls `Rujira.Assets.load_metadata/2` on it, and code that compares such an
+  asset with `==` against one from `Rujira.Assets.from_id/2` compares their
+  `id` instead. Nothing changes for a caller of `from_id/2` or `from_denom/2`
+  that does not pass the new option.
+
+### Added
+
+- `Rujira.Assets.from_id/2` and `from_denom/2` take `metadata: false`, which
+  names an asset without reading the node. Since 0.7.1 both read `x/ruji`'s
+  denom metadata to name `THOR.RUJI`, so naming an asset this library names
+  itself failed whenever the node was down or not yet reachable - at boot, or
+  while parsing configuration. With the option, `THOR.RUJI` / `x/ruji` is that
+  same asset with `metadata: nil`, and any other `x/…` denom is named as one
+  the node holds no metadata for (`bRUNE`, `s` + the bond denom's ticker, else
+  the denom with `x/` stripped), which can differ from the chain's symbol. The
+  default is unchanged. The `Rujira.Assets` moduledoc now lists which calls
+  read the node.
+
+### Changed
+
+- `Rujira.Coin.from_asset_string/1` names its assets with `metadata: false`,
+  so it never reads the node. The THORChain event parsers use it for their
+  `coin` attributes: since 0.10.0 `Rujira.Events.parse/1` on an `outbound` or
+  `refund` that moves RUJI read the node, and with none reachable returned
+  `{:error, :invalid_coin_format}` - which `Rujira.Thorchain.Block.get/2` took
+  for bad data and degraded to a generic event. Such an event now parses the
+  same with or without a node. The cost is that its `THOR.RUJI` asset no
+  longer carries the chain's metadata.
+
+### Fixed
+
+- `Rujira.Coin.from_asset_string/1` returns an error that is not the string's
+  fault unchanged, as `parse/1` does, instead of relabelling every failure to
+  resolve an id as `{:error, :invalid_coin_format}`. Its spec is widened to
+  `{:error, term()}` to match.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

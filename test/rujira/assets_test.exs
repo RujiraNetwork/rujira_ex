@@ -5,6 +5,8 @@ defmodule Rujira.AssetsTest do
   """
   use Rujira.Test.CacheCase, async: false
 
+  doctest Rujira.Assets, only: [from_id: 2, from_denom: 2]
+
   alias Cosmos.Bank.V1beta1.DenomUnit
   alias Cosmos.Bank.V1beta1.Metadata, as: DenomMetadata
   alias Cosmos.Bank.V1beta1.QueryDenomMetadataRequest
@@ -471,6 +473,148 @@ defmodule Rujira.AssetsTest do
 
     test "rejects a denom with no delimiter" do
       assert {:error, :invalid_denom} = Assets.from_denom("nodelimiter")
+    end
+  end
+
+  describe "metadata: false - naming an asset without the node" do
+    # The node is down: any read would fail, so a pass proves there was none.
+    setup do
+      MockNode.expect(fn request ->
+        send(self(), {:node_read, request})
+        {:error, %GRPC.RPCError{status: 14, message: "upstream connect error"}}
+      end)
+    end
+
+    test "without the option, naming THOR.RUJI fails with the node" do
+      assert {:error, %GRPC.RPCError{status: 14}} = Assets.from_id("THOR.RUJI")
+      assert {:error, %GRPC.RPCError{status: 14}} = Assets.from_denom("x/ruji")
+      assert_received {:node_read, %QueryDenomMetadataRequest{denom: "x/ruji"}}
+    end
+
+    test "THOR.RUJI and x/ruji are the fixed asset, by either function and any id" do
+      ruji = %Asset{
+        id: "THOR.RUJI",
+        type: :native,
+        chain: "THOR",
+        symbol: "RUJI",
+        ticker: "RUJI",
+        metadata: nil
+      }
+
+      assert Assets.from_id("THOR.RUJI", metadata: false) == {:ok, ruji}
+      assert Assets.from_id("thor.ruji", metadata: false) == {:ok, ruji}
+      assert Assets.from_id("x/ruji", metadata: false) == {:ok, ruji}
+      assert Assets.from_denom("x/ruji", metadata: false) == {:ok, ruji}
+
+      refute_received {:node_read, _}
+      refute_received {:mock_node, _, _}
+    end
+
+    test "names x/ruji exactly as the read does, metadata aside" do
+      {:ok, pure} = Assets.from_id("THOR.RUJI", metadata: false)
+
+      MockNode.expect(fn %QueryDenomMetadataRequest{denom: "x/ruji"} ->
+        {:ok,
+         %QueryDenomMetadataResponse{
+           metadata: %DenomMetadata{
+             base: "x/ruji",
+             display: "ruji",
+             symbol: "SOMETHING-ELSE",
+             name: "Rujira",
+             denom_units: [%DenomUnit{denom: "ruji", exponent: 8}]
+           }
+         }}
+      end)
+
+      assert {:ok, %Asset{metadata: %Metadata{name: "Rujira"}} = read} =
+               Assets.from_id("THOR.RUJI")
+
+      assert %{read | metadata: nil} == pure
+      assert Assets.decimals(pure) == 8
+      assert Assets.to_native(pure) == {:ok, "x/ruji"}
+    end
+
+    test "another token-factory denom is named as one the node holds no metadata for" do
+      assert {:ok, %Asset{id: "x/brune", symbol: "bRUNE", ticker: "bRUNE", chain: "THOR"}} =
+               Assets.from_denom("x/brune", metadata: false)
+
+      assert {:ok, %Asset{id: "x/staking-rune", symbol: "sRUNE"}} =
+               Assets.from_denom("x/staking-rune", metadata: false)
+
+      # the bond denom is named without a read too
+      assert {:ok, %Asset{id: "x/staking-x/ruji", symbol: "sRUJI"}} =
+               Assets.from_id("x/staking-x/ruji", metadata: false)
+
+      assert {:ok, %Asset{id: "x/staking-x/brune", symbol: "sbRUNE"}} =
+               Assets.from_id("x/staking-x/brune", metadata: false)
+
+      assert {:ok,
+              %Asset{
+                id: "x/ghost-vault/btc-btc",
+                type: :native,
+                chain: "THOR",
+                symbol: "ghost-vault/btc-btc",
+                ticker: "ghost-vault/btc-btc"
+              }} = Assets.from_id("x/ghost-vault/btc-btc", metadata: false)
+
+      refute_received {:node_read, _}
+    end
+
+    test "gives the name the read gives when the node holds no metadata" do
+      {:ok, pure} = Assets.from_denom("x/staking-rune", metadata: false)
+
+      MockNode.expect(fn %QueryDenomMetadataRequest{denom: denom} -> no_denom_metadata(denom) end)
+
+      assert Assets.from_denom("x/staking-rune") == {:ok, pure}
+    end
+
+    test "changes nothing for an id that never read" do
+      for id <- ["THOR.RUNE", "THOR.TCY", "BTC.BTC", "BTC-BTC", "ETH/ETH", "ETH~ETH"] do
+        assert Assets.from_id(id, metadata: false) == Assets.from_id(id)
+      end
+
+      for denom <- ["rune", "tcy", "tor", "thor.foo", "btc-btc", "eth/eth"] do
+        assert Assets.from_denom(denom, metadata: false) == Assets.from_denom(denom)
+      end
+
+      assert Assets.from_id("nope", metadata: false) == {:error, :invalid_asset_id}
+      assert Assets.from_denom("nope", metadata: false) == {:error, :invalid_denom}
+      refute_received {:node_read, _}
+    end
+
+    test "only false opts out - any other value under :metadata still reads" do
+      for value <- [%{"x-trace" => "1"}, true, nil] do
+        assert {:error, %GRPC.RPCError{status: 14}} =
+                 Assets.from_denom("x/ruji", metadata: value)
+
+        assert_received {:node_read, %QueryDenomMetadataRequest{denom: "x/ruji"}}
+      end
+    end
+
+    test "load_metadata/2 reads what the pure asset left out" do
+      {:ok, pure} = Assets.from_id("THOR.RUJI", metadata: false)
+
+      MockNode.expect(fn %QueryDenomMetadataRequest{denom: "x/ruji"} ->
+        {:ok,
+         %QueryDenomMetadataResponse{
+           metadata: %DenomMetadata{
+             base: "x/ruji",
+             display: "ruji",
+             symbol: "RUJI",
+             name: "Rujira"
+           }
+         }}
+      end)
+
+      assert {:ok, %Metadata{name: "Rujira"}} = Assets.load_metadata(pure)
+    end
+
+    test "eq_denom/3 compares without the node" do
+      {:ok, ruji} = Assets.from_id("THOR.RUJI", metadata: false)
+
+      assert Assets.eq_denom(ruji, "x/ruji", metadata: false)
+      refute Assets.eq_denom(ruji, "x/brune", metadata: false)
+      refute_received {:node_read, _}
     end
   end
 

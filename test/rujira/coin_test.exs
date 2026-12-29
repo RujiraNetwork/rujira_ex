@@ -246,6 +246,39 @@ defmodule Rujira.CoinTest do
     test "returns error for an amount paired with an invalid asset id, without raising" do
       assert {:error, :invalid_coin_format} = Coin.from_asset_string("100 NOTANASSET")
     end
+
+    test "names THOR.RUJI without the node, so a node that is down cannot fail it" do
+      MockNode.expect(fn _request ->
+        {:error, %GRPC.RPCError{status: 14, message: "upstream connect error"}}
+      end)
+
+      assert {:ok, [%Coin{amount: 48_902_861_118, asset: asset}]} =
+               Coin.from_asset_string("48902861118 THOR.RUJI")
+
+      assert %Asset{id: "THOR.RUJI", symbol: "RUJI", ticker: "RUJI", metadata: nil} = asset
+      assert Coin.denom(%Coin{asset: asset, amount: 1}) == {:ok, "x/ruji"}
+      refute_received {:mock_node, _, _}
+    end
+
+    test "names a token-factory id without the node too" do
+      MockNode.expect(fn _request -> {:error, :no_connection} end)
+
+      assert {:ok, [%Coin{amount: 5, asset: %Asset{id: "x/brune", symbol: "bRUNE"}}]} =
+               Coin.from_asset_string("5 x/brune")
+
+      refute_received {:mock_node, _, _}
+    end
+
+    test "with no node configured at all, parses a list holding THOR.RUJI" do
+      assert {:ok, [%Coin{asset: %Asset{id: "BTC.BTC"}}, %Coin{asset: %Asset{id: "THOR.RUJI"}}]} =
+               Coin.from_asset_string("1 BTC.BTC,2 THOR.RUJI")
+    end
+
+    test "an id or an amount the string spoils is still the string's format" do
+      assert {:error, :invalid_coin_format} = Coin.from_asset_string("100 THOR.RUJI!")
+      assert {:error, :invalid_coin_format} = Coin.from_asset_string("100 x/")
+      assert {:error, :invalid_coin_format} = Coin.from_asset_string("abc THOR.RUJI")
+    end
   end
 
   describe "denom/1" do

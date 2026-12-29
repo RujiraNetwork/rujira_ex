@@ -49,6 +49,16 @@ defmodule Rujira.Thorchain.Events.OutboundTest do
     end
   end
 
+  # A mainnet outbound that moves RUJI. Parsing it used to read x/ruji's denom
+  # metadata, so with no node it was `{:error, :invalid_coin_format}`.
+  test "parses an outbound of THOR.RUJI with no node to ask" do
+    attrs = Map.put(native_attrs(), "coin", "48902861118 THOR.RUJI")
+
+    assert {:ok, %Outbound{coins: [%Coin{amount: 48_902_861_118, asset: asset}]}} = parse(attrs)
+    assert %{id: "THOR.RUJI", symbol: "RUJI", metadata: nil} = asset
+    refute_received {:mock_node, _, _}
+  end
+
   test "parses an L1 outbound with every field, keeping the chain's casing" do
     assert {:ok,
             %Outbound{
