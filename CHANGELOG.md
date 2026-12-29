@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `Rujira.Fin.Range.Fixed` carries a range's balances and fees exactly, beside
+  the existing integers: `base_exact`, `quote_exact`, `fees_base_exact` and
+  `fees_quote_exact`, each the `Decimal` the contract answered with. FIN keeps
+  them as 18-decimal numbers of base units
+  (`"535347072254.49460378865567668"`), and the integer fields round down, so a
+  range whose fees are below one base unit read as empty. The integer fields
+  (`base`, `quote`, `fees_base`, `fees_quote`) and `totals/1` are unchanged, and
+  an exact field is `nil` only where its integer is. A consumer that turns the
+  whole struct into a map (`Map.from_struct/1`) gets four more keys.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

@@ -1,0 +1,13 @@
+{
+  "network": "thorchain-1",
+  "height": 27981965,
+  "address": "thor1qqql3tugjuwnslfgf9a9zfqenywn2h8zy9v025vh3398xtzpaqcsx5axyl",
+  "pair": ["rune", "btc-btc"],
+  "code_id": 196,
+  "contract": "rujira-fin 2.2.2",
+  "query": "{\"ranges\":{}}, x-cosmos-block-height pinned; two of the 27 ranges answered",
+  "ranges": [
+    {"idx": "1", "owner": "thor1gm6rkxsrlwd0levh4ejprwlmmx4xmure9j46uc", "high": "0.000012", "low": "0.0000035", "skew": "0", "spread": "0.0005", "fee": "0.00025", "base": "0", "quote": "0", "price": "0.000003499999999999", "ask": "0.00000350132", "bid": "0.00000349868", "fees": ["0.387439168468072974", "0.50168874030110057"]},
+    {"idx": "22", "owner": "thor1pnad3hhgktqde00jl6wvyuuspatle000wl9pehgqxmehl7974e4szc4zpn", "high": "0.000015", "low": "0.0000045", "skew": "0", "spread": "0.0035", "fee": "0.00343", "base": "535347072254.49460378865567668", "quote": "3349361.50814308354182898", "price": "0.000007656303889984", "ask": "0.00000767162", "bid": "0.00000764099", "fees": ["1039707819.276935874359195494", "8572.537879445094642922"]}
+  ]
+}
