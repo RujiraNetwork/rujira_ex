@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Changed
+
+- Dependency floor raised past a security advisory: the optional `mint` to
+  `~> 1.12 and >= 1.12.2` (EEF-CVE-2026-155482, unbounded `content-length`
+  values cost CPU on every HTTP/1 body fragment and HTTP/2 response). Drops
+  `mint` 1.12.0 and 1.12.1.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE
