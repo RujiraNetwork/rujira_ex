@@ -1,0 +1,99 @@
+{
+ "network": "thorchain-1",
+ "node": "CometBFT 0.38.26",
+ "endpoint": "rpc-thorchain.rorcual.xyz",
+ "note": "What a CometBFT node sends about pending and committed transactions, read on mainnet on 2026-12-29 near height 29,308,790. unconfirmed_txs is the JSON-RPC answer for limit 1 while one transaction was pending, unconfirmed_txs_empty the answer over the websocket while none was, and tx_event a message of a tm.event='Tx' subscription on the websocket.",
+ "unconfirmed_txs": {
+  "jsonrpc": "2.0",
+  "id": -1,
+  "result": {
+   "n_txs": "1",
+   "total": "1",
+   "total_bytes": "375",
+   "txs": [
+    "CsoBCscBCiQvY29zbXdhc20ud2FzbS52MS5Nc2dFeGVjdXRlQ29udHJhY3QSngEKK3Rob3IxZ2x5bGpteDJjMm5rNjR6eXdramdzOTQwM2h3OGtmZmoydXl4Mm4SP3Rob3IxNzlmZXgycnhkNDVjYWVkbXo0aHhzbnU0MnN3MjBsdTBkanloNHl1a3loOTY1c3E4bXV1cXB0cnUyZxoXeyJhY2NvdW50Ijp7ImJvbmQiOnt9fX0qFQoHeC9icnVuZRIKMjM5NzY0Nzk4ORJmClAKRgofL2Nvc21vcy5jcnlwdG8uc2VjcDI1NmsxLlB1YktleRIjCiECoWW2dTwa6ekkT903ePSSbJ1H0RhKO4SPqvZgTID/LCUSBAoCCAEYJhISCgwKBHJ1bmUSBDMxMzgQv8kJGkCXDyg4BdfvVZt/l7UXyPYBHMG2ayGIPDqxtfsL46Q6Fl0O8A38xOvLAn8+kJfLfGx3gQfIHtGGocXPhkfDgoFj"
+   ]
+  }
+ },
+ "unconfirmed_txs_empty": {
+  "id": 2,
+  "jsonrpc": "2.0",
+  "result": {
+   "n_txs": "0",
+   "total": "0",
+   "total_bytes": "0",
+   "txs": []
+  }
+ },
+ "tx_event": {
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+   "data": {
+    "type": "tendermint/event/Tx",
+    "value": {
+     "TxResult": {
+      "height": "29308789",
+      "result": {
+       "data": "EhEKDy90eXBlcy5Nc2dFbXB0eQ==",
+       "events": [
+        {
+         "attributes": [
+          {
+           "index": true,
+           "key": "action",
+           "value": "/types.MsgObservedTxQuorum"
+          },
+          {
+           "index": true,
+           "key": "sender",
+           "value": "thor1nmrau8950uvs80n80p3r5hrs2n0welvz5qnee4"
+          },
+          {
+           "index": true,
+           "key": "module",
+           "value": "MsgObservedTxQuorum"
+          },
+          {
+           "index": true,
+           "key": "msg_index",
+           "value": "0"
+          }
+         ],
+         "type": "message"
+        }
+       ],
+       "gas_used": "3103235",
+       "gas_wanted": "-1"
+      },
+      "tx": "Ct0EChovdHlwZXMuTXNnT2JzZXJ2ZWRUeFF1b3J1bRK+BAqlBAq5AwrfAgpAODRDMzExNDgyNTBFMkU4NTJCNjNEOUEwMTlBRjA0RUZDNTQwMzlDOTA1MTJBQUY1MzMxREU3MjVGOTFDM0M0OBIEVFJPThoiVEQxUGhlYlFadWhqQzZmYzNaNmNxVnQzMXJkRTdrQzExVCIiVFN1RUZOUVlkV3hYMUVXUjFkRTVUQ1NDYmVrU0toSjd3NypFCjUKBFRST04SJ1VTRFQtVFI3TkhRSkVLUVhHVENJOFE4Wlk0UEw4T1RTWkdKTEo2VBoEVVNEVBIKMTAwMDAwMDAwMBgGMh8KEAoEVFJPThIDVFJYGgNUUlgSCTc0Mjg1MDAwMBgGOmU9OnRyOlREMVBoZWJRWnVoakM2ZmMzWjZjcVZ0MzFyZEU3a0MxMVQvVEQxUGhlYlFadWhqQzZmYzNaNmNxVnQzMXJkRTdrQzExVDozMjc1NDI1MzAwLzMvMDotXy90MToxNS83MCCS8ckqMkt0aG9ycHViMWFkZHducGVwcWdmd3BkYThxZTYwbTQ4eGZ0M3A2eXk4dm5ncXdkcWhnYXQ4aDN5aGNwdWFoa2d0ZWM5N3hyd3JodW1AkvHJKhJlCiEDLGfJVKjy+5D8VDM5X3lKO9EEarkhhSNECAvy+AH65Z8SQLgeqyT2cXu6QsNMZVieyxkGQhxRjP/NyNiKQUcXXMkAOynD1Jkr4wx1juRK4IZcfmRnrAuwMDofHxmw8OAn9d0YARIUEa6ePBvYNI2gFYIE8yAaLd87gNQ="
+     }
+    }
+   },
+   "events": {
+    "message.action": [
+     "/types.MsgObservedTxQuorum"
+    ],
+    "message.module": [
+     "MsgObservedTxQuorum"
+    ],
+    "message.msg_index": [
+     "0"
+    ],
+    "message.sender": [
+     "thor1nmrau8950uvs80n80p3r5hrs2n0welvz5qnee4"
+    ],
+    "tm.event": [
+     "Tx"
+    ],
+    "tx.hash": [
+     "5C896000DD36778EAE4D6F6A045CD26A49AE52755F437127CEB05A26784DA729"
+    ],
+    "tx.height": [
+     "29308789"
+    ]
+   },
+   "query": "tm.event='Tx'"
+  }
+ }
+}
