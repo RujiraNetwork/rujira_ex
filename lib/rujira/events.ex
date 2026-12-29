@@ -153,7 +153,8 @@ defmodule Rujira.Events do
 
   defp route(%Event{type: type} = event)
        when type in ~w(swap transfer add_liquidity withdraw pending_liquidity oracle_price bond rebond rewards affiliate_fee set_mimir
-                       secured_asset_deposit secured_asset_withdraw scheduled_outbound outbound refund),
+                       secured_asset_deposit secured_asset_withdraw scheduled_outbound outbound refund
+                       fee limit_swap_close streaming_swap trade_account_deposit),
        do: Rujira.Thorchain.Events.parse(event)
 
   # --- Not yet implemented ---

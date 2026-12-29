@@ -4,6 +4,50 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+Four more THORChain events parse into typed structs. No existing struct field
+is removed or retyped.
+
+### Upgrading
+
+One behaviour changes for existing callers: `fee`, `limit_swap_close`,
+`streaming_swap` and `trade_account_deposit` events used to come out of
+`Rujira.Events.parse/1` (and so out of `Rujira.Thorchain.Block.get/2`) as the
+generic `%Rujira.Events.Event{}` with their raw attribute map. They now come
+out as `%Rujira.Thorchain.Events.Event{data: <typed struct>}`. A consumer that
+matched any of these four types as `%Rujira.Events.Event{}` must match the
+typed structs instead; it no longer receives the generic event for them. No
+other code changes are required.
+
+For these four types, a missing required attribute, or an unparseable or empty
+required number or coin, is now `{:error, _}` from `Rujira.Events.parse/1` -
+never a silent `nil` or `0`. In a block, such an event keeps its slot as the
+generic `%Rujira.Events.Event{}` and is logged, as for any other malformed
+known event.
+
+### Added
+
+- **Fee event.** `Rujira.Thorchain.Events.Fee` (`fee`): `tx_id`, the `coins`
+  withheld as `Rujira.Coin`, and `pool_deduct`, the RUNE the pool gave up for
+  them, as an integer.
+- **Streaming swap event.** `Rujira.Thorchain.Events.StreamingSwap`
+  (`streaming_swap`): `tx_id`, `interval`, `quantity`, `count` and
+  `last_height` as integers, `deposit`, `in_coin` and `out_coin` as
+  `Rujira.Coin` (the chain's `in` and `out`), `failed_swaps` as a list of
+  indexes and `failed_swap_reasons` as a list of THORNode's messages.
+- **Limit swap close event.** `Rujira.Thorchain.Events.LimitSwapClose`
+  (`limit_swap_close`): `tx_id` (the chain's `txid`), `reason` verbatim and
+  `block_height` as an integer.
+- **Trade account deposit event.**
+  `Rujira.Thorchain.Events.TradeAccountDeposit` (`trade_account_deposit`):
+  `tx_id`, `asset`, `amount` as an integer, `rune_address`, and
+  `asset_address`, which is `nil` when the chain sends it empty - a credit
+  from a swap has no layer-1 sender.
+
+Each is tested against events read from mainnet, pinned with their heights in
+`test/fixtures/thorchain/pool_and_stream_events.json`.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

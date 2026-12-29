@@ -17,8 +17,10 @@ defmodule Rujira.Thorchain.BlockTest do
   alias Rujira.Thorchain.Block.Messages.Message
   alias Rujira.Thorchain.Block.Messages.Send
   alias Rujira.Thorchain.Events.Event, as: TcEvent
+  alias Rujira.Thorchain.Events.Fee
   alias Rujira.Thorchain.Events.SecuredAssetDeposit
   alias Rujira.Thorchain.Events.SetMimir
+  alias Rujira.Thorchain.Events.StreamingSwap
   alias Rujira.Thorchain.Events.Transfer
   alias Thorchain.Types.BlockEvent
   alias Thorchain.Types.BlockResponseHeader
@@ -169,6 +171,56 @@ defmodule Rujira.Thorchain.BlockTest do
                  data: %SecuredAssetDeposit{asset: "BTC-BTC", amount: 1_028_485}
                }
              } = block_event
+    end
+
+    test "a fee and a streaming swap in a block are parsed into their typed structs" do
+      # mainnet, heights 29,308,563 and 28,899,958
+      # (test/fixtures/thorchain/pool_and_stream_events.json)
+      fee = %{
+        "tx_id" => "8C5333DBF0FE8B3E2E309F113DDEA092BDE6656CB902F1AB811BD67A3E1A73CA",
+        "coins" => "123046200 TRON.TRX",
+        "pool_deduct" => "73231918",
+        "mode" => "EndBlock"
+      }
+
+      streaming_swap = %{
+        "tx_id" => "0000000000215D7CD137147B46DB24F9A861D0943DCD2AD5773B475DA0DC20EF",
+        "interval" => "0",
+        "quantity" => "2",
+        "count" => "2",
+        "last_height" => "28899958",
+        "deposit" => "12319106 BTC~BTC",
+        "in" => "12319106 BTC~BTC",
+        "out" => "441731799 ETH~ETH",
+        "failed_swaps" => "",
+        "failed_swap_reasons" => "",
+        "mode" => "EndBlock"
+      }
+
+      assert {:ok, %Block{events: [first, second]}} =
+               Block.new(
+                 response(100_091,
+                   end_events: [event("fee", fee), event("streaming_swap", streaming_swap)]
+                 )
+               )
+
+      assert %{stage: :end, event: %TcEvent{data: %Fee{pool_deduct: 73_231_918}}} = first
+      assert %{stage: :end, event: %TcEvent{data: %StreamingSwap{quantity: 2}}} = second
+    end
+
+    test "a malformed fee keeps its slot as the generic event" do
+      malformed = %{"tx_id" => "AB", "coins" => "", "pool_deduct" => "1"}
+
+      log =
+        capture_log(fn ->
+          assert {:ok, %Block{events: [%{event: unparsed}]}} =
+                   Block.new(response(100_092, end_events: [event("fee", malformed)]))
+
+          assert %Events.Event{type: "fee", attributes: ^malformed} = unparsed
+        end)
+
+      assert log =~ "type=fee"
+      assert log =~ ":invalid_coin_format"
     end
 
     test "a malformed known event is kept unparsed and warned about" do
