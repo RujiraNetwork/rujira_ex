@@ -56,6 +56,8 @@ defmodule Rujira.Ghost do
   defdelegate credit_from_id(id, opts \\ []), to: Credit, as: :from_id
   defdelegate load_credit(credit, opts \\ []), to: Credit, as: :load
 
+  defdelegate credit_liquidate(account, steps), to: Credit, as: :liquidate
+
   # --- Credit account ---
 
   defdelegate credit_account(credit, account, opts \\ []), to: CreditAccount, as: :get

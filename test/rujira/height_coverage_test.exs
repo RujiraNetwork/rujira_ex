@@ -40,7 +40,8 @@ defmodule Rujira.HeightCoverageTest do
       order_filled_fee: "pure - the pair's maker fee over an already-read order"
     },
     Ghost => %{
-      vault_account_value: "pure - values already-loaded shares at the deposit-pool ratio"
+      vault_account_value: "pure - values already-loaded shares at the deposit-pool ratio",
+      credit_liquidate: "pure - builds the liquidate message from steps the caller holds"
     },
     Staking => %{
       account_revenue_share: "pure - mirrors distribute() over an already-loaded pool status",

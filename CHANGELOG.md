@@ -29,6 +29,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   default is unchanged. The `Rujira.Assets` moduledoc now lists which calls
   read the node.
 
+- `Rujira.Ghost.Credit.liquidate/2` (`Rujira.Ghost.credit_liquidate/2`) builds
+  the credit contract's `liquidate` execute message for an account and a route:
+  `%{"liquidate" => %{"addr" => account, "msgs" => [...]}}`, a plain map for
+  the caller to encode. The library could only decode a stored liquidation
+  step before; a liquidator had to write the message by hand.
+- `Rujira.Ghost.Credit.LiquidateMsg.to_msg/1`, and `to_msg/1` on its `Repay`
+  and `Execute` variants, write one step in the contract's wire form - the
+  inverse of `new/1`.
+- `Rujira.Ghost.Credit.LiquidateMsg.Execute.from_term/3` builds an execute step
+  from the message as a term, encoding it to JSON; `new/1` takes it already
+  encoded and base64-wrapped.
+- `LiquidateMsg.new/2`, `Repay.new/2` and `Execute.new/2` take `opts` and pass
+  them to `Rujira.Assets.from_denom/2`, so `metadata: false` builds or decodes
+  a step whose denom is a token-factory (`x/…`) denom without reading the node.
+  The one-argument forms are unchanged.
+
 ### Changed
 
 - `Rujira.Coin.from_asset_string/1` names its assets with `metadata: false`,
