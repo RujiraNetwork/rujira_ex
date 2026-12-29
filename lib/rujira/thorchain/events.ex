@@ -11,6 +11,8 @@ defmodule Rujira.Thorchain.Events do
   alias Rujira.Thorchain.Events.AffiliateFee
   alias Rujira.Thorchain.Events.Bond
   alias Rujira.Thorchain.Events.Event, as: TcEvent
+  alias Rujira.Thorchain.Events.Fee
+  alias Rujira.Thorchain.Events.LimitSwapClose
   alias Rujira.Thorchain.Events.OraclePrice
   alias Rujira.Thorchain.Events.Outbound
   alias Rujira.Thorchain.Events.PendingLiquidity
@@ -21,7 +23,9 @@ defmodule Rujira.Thorchain.Events do
   alias Rujira.Thorchain.Events.SecuredAssetDeposit
   alias Rujira.Thorchain.Events.SecuredAssetWithdraw
   alias Rujira.Thorchain.Events.SetMimir
+  alias Rujira.Thorchain.Events.StreamingSwap
   alias Rujira.Thorchain.Events.Swap
+  alias Rujira.Thorchain.Events.TradeAccountDeposit
   alias Rujira.Thorchain.Events.Transfer
   alias Rujira.Thorchain.Events.Withdraw
 
@@ -51,5 +55,9 @@ defmodule Rujira.Thorchain.Events do
   defp new("refund", attrs), do: Refund.new(attrs)
   defp new("secured_asset_deposit", attrs), do: SecuredAssetDeposit.new(attrs)
   defp new("secured_asset_withdraw", attrs), do: SecuredAssetWithdraw.new(attrs)
+  defp new("fee", attrs), do: Fee.new(attrs)
+  defp new("limit_swap_close", attrs), do: LimitSwapClose.new(attrs)
+  defp new("streaming_swap", attrs), do: StreamingSwap.new(attrs)
+  defp new("trade_account_deposit", attrs), do: TradeAccountDeposit.new(attrs)
   defp new(_, _), do: :pass
 end

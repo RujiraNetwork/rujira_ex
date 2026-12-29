@@ -1,0 +1,496 @@
+{
+ "network": "thorchain-1",
+ "endpoint": "grpc-thorchain.rorcual.xyz:443",
+ "query": "types.Query/Block",
+ "note": "Events as the node returned them, in attribute order, without the leading type pair. where is end_block for a block's end-block events and tx for a transaction's, whose hash is in tx. Scanned 2026-12-29 over heights 28,899,701 to 28,900,000, 29,249,701 to 29,250,000 and 29,308,165 to 29,308,564.",
+ "events": [
+  {
+   "type": "fee",
+   "height": 29308563,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "8C5333DBF0FE8B3E2E309F113DDEA092BDE6656CB902F1AB811BD67A3E1A73CA"
+    ],
+    [
+     "coins",
+     "123046200 TRON.TRX"
+    ],
+    [
+     "pool_deduct",
+     "73231918"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "fee",
+   "height": 29308554,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "D1729E5CFA94B57DFF20A371018167A77E7B42262EEE6795285FB01F957E5C89"
+    ],
+    [
+     "coins",
+     "297093100 TRON.USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+    ],
+    [
+     "pool_deduct",
+     "614571092"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "fee",
+   "height": 29249837,
+   "where": "tx",
+   "tx": "5FF9300914E86CB675F1372C5637E891DD1ACC230E29109C2F638977D122A5A5",
+   "attributes": [
+    [
+     "tx_id",
+     "5FF9300914E86CB675F1372C5637E891DD1ACC230E29109C2F638977D122A5A5"
+    ],
+    [
+     "coins",
+     "927 BTC.BTC"
+    ],
+    [
+     "pool_deduct",
+     "92595204"
+    ],
+    [
+     "msg_index",
+     "0"
+    ]
+   ]
+  },
+  {
+   "type": "trade_account_deposit",
+   "height": 29308560,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "amount",
+     "4697448200"
+    ],
+    [
+     "asset",
+     "TRON~USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+    ],
+    [
+     "rune_address",
+     "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws"
+    ],
+    [
+     "asset_address",
+     ""
+    ],
+    [
+     "tx_id",
+     "F75F7229263F523ADD1E49B458484FC0931B51B7A45465687BD181F864C45149"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "trade_account_deposit",
+   "height": 28899934,
+   "where": "tx",
+   "tx": "93885CE35C11904F1547D43F38CF5909DA73FD6A5425DE7BC255EA105F1DFBE3",
+   "attributes": [
+    [
+     "amount",
+     "6036272"
+    ],
+    [
+     "asset",
+     "BTC~BTC"
+    ],
+    [
+     "rune_address",
+     "thor1exq8zlszgmswjdse04ru2nc0pj79scdv3997qm"
+    ],
+    [
+     "asset_address",
+     "bc1qxg09vwruhly4q4m0hhhe2gng33x397en7tczu8"
+    ],
+    [
+     "tx_id",
+     "3710690B50CB341968CCA5D0CBAD7C2117CE7307693363425CC52388966C661A"
+    ],
+    [
+     "msg_index",
+     "0"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308546,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "txid",
+     "8E0FB03C8ED152FC2F23A1CA73945A773E71272C0A198E45E75E70CAC95F1BD2"
+    ],
+    [
+     "reason",
+     "limit swap expired"
+    ],
+    [
+     "block_height",
+     "29308546"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308553,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "txid",
+     "7F2426406C9FCE4EC3AF565E6DDEBF15D81131166E568A0E6DFDF30D80F0C591"
+    ],
+    [
+     "reason",
+     "swap has been completed."
+    ],
+    [
+     "block_height",
+     "29308553"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308552,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "txid",
+     "E035C92B5C39CD66892E0BB34B831FF18A1762D1819805C6F8885EFFE9C7C56F"
+    ],
+    [
+     "reason",
+     "swap has been completed"
+    ],
+    [
+     "block_height",
+     "29308552"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308180,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "txid",
+     "249BF8345A1D0B695F4394393995F7A2DA230BA7B0AFABAB82CD4A91FCF1E4E9"
+    ],
+    [
+     "reason",
+     "insufficient trade/secured asset balance"
+    ],
+    [
+     "block_height",
+     "29308180"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308513,
+   "where": "tx",
+   "tx": "D33456D44352DC37712E936F4A981C309CA2F039833A88E2BE844C4529B9F223",
+   "attributes": [
+    [
+     "txid",
+     "F0EC9DDECAEE48746882A6C1285096B3817F8F6FC91B2C01757308345CCBC0C6"
+    ],
+    [
+     "reason",
+     "limit swap cancelled"
+    ],
+    [
+     "block_height",
+     "29308513"
+    ],
+    [
+     "msg_index",
+     "0"
+    ]
+   ]
+  },
+  {
+   "type": "limit_swap_close",
+   "height": 29308519,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "txid",
+     "DEBCB0928146C4311E090C467BE34D43101438A815EDCF5D1AF8AB712E36B1D6-1"
+    ],
+    [
+     "reason",
+     "limit swap expired"
+    ],
+    [
+     "block_height",
+     "29308519"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "streaming_swap",
+   "height": 28899958,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "0000000000215D7CD137147B46DB24F9A861D0943DCD2AD5773B475DA0DC20EF"
+    ],
+    [
+     "interval",
+     "0"
+    ],
+    [
+     "quantity",
+     "2"
+    ],
+    [
+     "count",
+     "2"
+    ],
+    [
+     "last_height",
+     "28899958"
+    ],
+    [
+     "deposit",
+     "12319106 BTC~BTC"
+    ],
+    [
+     "in",
+     "12319106 BTC~BTC"
+    ],
+    [
+     "out",
+     "441731799 ETH~ETH"
+    ],
+    [
+     "failed_swaps",
+     ""
+    ],
+    [
+     "failed_swap_reasons",
+     ""
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "streaming_swap",
+   "height": 28899796,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "59419B4B7EA6C6ABFB3D1663E039ABFC7EA11C5BD3EE81314A9879ADA8C541ED"
+    ],
+    [
+     "interval",
+     "1"
+    ],
+    [
+     "quantity",
+     "3"
+    ],
+    [
+     "count",
+     "3"
+    ],
+    [
+     "last_height",
+     "28899796"
+    ],
+    [
+     "deposit",
+     "901505228 BSC.BNB"
+    ],
+    [
+     "in",
+     "901505228 BSC.BNB"
+    ],
+    [
+     "out",
+     "8354857 BTC.BTC"
+    ],
+    [
+     "failed_swaps",
+     ""
+    ],
+    [
+     "failed_swap_reasons",
+     ""
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "streaming_swap",
+   "height": 28899930,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "DCB5BCAEB60B5D26E2C0884B0E5E179DAFF84980309BDC7F4AE655CAB6F49A25"
+    ],
+    [
+     "interval",
+     "1"
+    ],
+    [
+     "quantity",
+     "2"
+    ],
+    [
+     "count",
+     "2"
+    ],
+    [
+     "last_height",
+     "28899930"
+    ],
+    [
+     "deposit",
+     "21535156 ZEC~ZEC"
+    ],
+    [
+     "in",
+     "0 ZEC~ZEC"
+    ],
+    [
+     "out",
+     "0 ETH~ETH"
+    ],
+    [
+     "failed_swaps",
+     "0, 1"
+    ],
+    [
+     "failed_swap_reasons",
+     "emit asset 5439137 less than price limit 5458812\n emit asset 5438206 less than price limit 5458812"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  },
+  {
+   "type": "streaming_swap",
+   "height": 28899875,
+   "where": "end_block",
+   "tx": null,
+   "attributes": [
+    [
+     "tx_id",
+     "31A040E3405F3069052979323E91C780819504966702D6D7FC7C52910187A230"
+    ],
+    [
+     "interval",
+     "0"
+    ],
+    [
+     "quantity",
+     "20"
+    ],
+    [
+     "count",
+     "20"
+    ],
+    [
+     "last_height",
+     "28899875"
+    ],
+    [
+     "deposit",
+     "500000000000 TRON-USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+    ],
+    [
+     "in",
+     "200000000000 TRON-USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T"
+    ],
+    [
+     "out",
+     "682570770300 TRON.TRX"
+    ],
+    [
+     "failed_swaps",
+     "0, 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19"
+    ],
+    [
+     "failed_swap_reasons",
+     "emit asset 85002936170 less than price limit 85108992214\n emit asset 85081383570 less than price limit 85108992214\n emit asset 84988623070 less than price limit 85108992214\n emit asset 84978933970 less than price limit 85108992214\n emit asset 85065185770 less than price limit 85108992214\n emit asset 84978656245 less than price limit 85108992214\n emit asset 84989687945 less than price limit 85108992214\n emit asset 84932627745 less than price limit 85108992214\n emit asset 85103290645 less than price limit 85108992214\n emit asset 84927386245 less than price limit 85108992214"
+    ],
+    [
+     "mode",
+     "EndBlock"
+    ]
+   ]
+  }
+ ]
+}
