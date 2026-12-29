@@ -1,0 +1,1173 @@
+{
+ "network": "thorchain-1",
+ "endpoint": "grpc-thorchain.rorcual.xyz:443",
+ "note": "Answers of THORNode's gRPC queries, as protobuf JSON. All but the quotes were read at height; the streaming swaps and the swap queue are a selection of the answer, whose full length is in total. The quotes were read at the head, quote_head, because THORNode quotes against recent state only: at_past_height is the same request 100 blocks back. BTC trading was halted on mainnet at the time (HALTBTCTRADING), which is the trading_halted quote.",
+ "height": 29308600,
+ "quote_head": 29308663,
+ "queries": {
+  "streaming_swaps": {
+   "total": 69,
+   "response": {
+    "streamingSwaps": [
+     {
+      "count": "2",
+      "deposit": "55806963",
+      "destination": "thor1ly5jnfp50u6pjtreu33svaj5sukrfdh9q6gvuq",
+      "failedSwapReasons": [
+       "emit asset 313494 less than price limit 314006",
+       "emit asset 313264 less than price limit 314006"
+      ],
+      "failedSwaps": [
+       "0",
+       "1"
+      ],
+      "in": "0",
+      "initialHeight": "29307982",
+      "interval": "0",
+      "lastHeight": "29307983",
+      "out": "0",
+      "quantity": "3",
+      "sourceAsset": "ZEC~ZEC",
+      "targetAsset": "BTC~BTC",
+      "tradeTarget": "942018",
+      "txId": "000000007A7522BF4A682D8CC5532603117037724D12A39D661107A1338B141C"
+     },
+     {
+      "count": "2",
+      "deposit": "60786983800",
+      "destination": "thor1n055asgz0g86crzvjpdxsyxsn4ruzm332es2hv",
+      "failedSwapReasons": [],
+      "failedSwaps": [],
+      "in": "17367709658",
+      "initialHeight": "29296967",
+      "interval": "14400",
+      "lastHeight": "29297976",
+      "out": "17391206100",
+      "quantity": "7",
+      "sourceAsset": "BASE-USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+      "targetAsset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "tradeTarget": "60847770783",
+      "txId": "600A3B41F8EDAF357796D7AFF397A596B010796FC898B4364B9EB2B49165EDE0"
+     },
+     {
+      "count": "0",
+      "deposit": "100000000000",
+      "destination": "thor1dttnwa88klsrkfvle6qznw97fv38zqj7d0ha20",
+      "failedSwapReasons": [],
+      "failedSwaps": [],
+      "in": "0",
+      "initialHeight": "29300517",
+      "interval": "43200",
+      "lastHeight": "0",
+      "out": "0",
+      "quantity": "2",
+      "sourceAsset": "THOR.RUNE",
+      "targetAsset": "THOR.TCY",
+      "tradeTarget": "404000000000",
+      "txId": "24F8A0B8F5E21145755E1806BF8399919BF2DE58E4A0E00163BA4C7110CDAD1A"
+     },
+     {
+      "count": "1",
+      "deposit": "124691402400",
+      "destination": "thor16c7cy40nu3pqxqalcdcj4arckvgxem8ee6g6me",
+      "failedSwapReasons": [
+       "emit asset 15571193784 less than price limit 15596868205"
+      ],
+      "failedSwaps": [
+       "0"
+      ],
+      "in": "0",
+      "initialHeight": "29305973",
+      "interval": "7200",
+      "lastHeight": "29307984",
+      "out": "0",
+      "quantity": "8",
+      "sourceAsset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "targetAsset": "ETH-DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F",
+      "tradeTarget": "124774945639",
+      "txId": "0D6287D700A4943B900FAD904D4103FD7A2DE01CB308BDF1C9F4BA760CBCD7B1"
+     },
+     {
+      "count": "2",
+      "deposit": "2000000000",
+      "destination": "bc1quufk360c5f2d5lyhx37y6phx7s3aps5sxape4v",
+      "failedSwapReasons": [
+       "emit asset 7131963 less than price limit 7199933"
+      ],
+      "failedSwaps": [
+       "1"
+      ],
+      "in": "222222223",
+      "initialHeight": "29306279",
+      "interval": "43200",
+      "lastHeight": "29307943",
+      "out": "7200536",
+      "quantity": "9",
+      "sourceAsset": "ETH.ETH",
+      "targetAsset": "BTC.BTC",
+      "tradeTarget": "64800000",
+      "txId": "0AE25EA217DF5C36C812A3FC2B7616642B7A9DD852B10605D5098EC4E529313B"
+     }
+    ]
+   }
+  },
+  "swap_queue": {
+   "total": 1026,
+   "response": {
+    "swapQueue": [
+     {
+      "affiliateAddress": "",
+      "affiliateBasisPoints": "0",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "thor1ly5jnfp50u6pjtreu33svaj5sukrfdh9q6gvuq",
+      "index": 0,
+      "initialBlockHeight": "29307982",
+      "signer": "+SkppDR/NBkseeRjBnZUhyw0tuU=",
+      "state": {
+       "count": "2",
+       "deposit": "55806963",
+       "failedSwapReasons": [
+        "emit asset 313494 less than price limit 314006",
+        "emit asset 313264 less than price limit 314006"
+       ],
+       "failedSwaps": [
+        "0",
+        "1"
+       ],
+       "in": "0",
+       "intermediateRune": "0",
+       "interval": "0",
+       "lastHeight": "29307983",
+       "out": "0",
+       "quantity": "3",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "0",
+      "streamQuantity": "3",
+      "swapType": "market",
+      "targetAsset": {
+       "chain": "BTC",
+       "secured": false,
+       "symbol": "BTC",
+       "synth": false,
+       "ticker": "BTC",
+       "trade": true
+      },
+      "tradeTarget": "942018",
+      "tx": {
+       "chain": "THOR",
+       "coins": [
+        {
+         "amount": "55806963",
+         "asset": {
+          "chain": "ZEC",
+          "secured": false,
+          "symbol": "ZEC",
+          "synth": false,
+          "ticker": "ZEC",
+          "trade": true
+         },
+         "decimals": "0"
+        }
+       ],
+       "fromAddress": "thor1ly5jnfp50u6pjtreu33svaj5sukrfdh9q6gvuq",
+       "gas": [],
+       "id": "000000007A7522BF4A682D8CC5532603117037724D12A39D661107A1338B141C",
+       "memo": "=:BTC~BTC:thor1ly5jnfp50u6pjtreu33svaj5sukrfdh9q6gvuq:942018/0/3",
+       "toAddress": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0"
+      },
+      "version": "v2"
+     },
+     {
+      "affiliateAddress": "",
+      "affiliateBasisPoints": "0",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "thor16s4sk5pu0g0j4plmednegs9ylt6fzz68uyn9qk",
+      "index": 0,
+      "initialBlockHeight": "29296972",
+      "signer": "1CsLUDx6HyqH+8tnlECk+vSRC0c=",
+      "state": {
+       "count": "0",
+       "deposit": "5065634400",
+       "failedSwapReasons": [],
+       "failedSwaps": [],
+       "in": "0",
+       "intermediateRune": "0",
+       "interval": "14400",
+       "lastHeight": "0",
+       "out": "0",
+       "quantity": "1",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "14400",
+      "streamQuantity": "0",
+      "swapType": "limit",
+      "targetAsset": {
+       "chain": "BASE",
+       "secured": false,
+       "symbol": "USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+       "synth": false,
+       "ticker": "USDC",
+       "trade": true
+      },
+      "tradeTarget": "5083870683",
+      "tx": {
+       "chain": "THOR",
+       "coins": [
+        {
+         "amount": "5065634400",
+         "asset": {
+          "chain": "ETH",
+          "secured": false,
+          "symbol": "USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+          "synth": false,
+          "ticker": "USDC",
+          "trade": true
+         },
+         "decimals": "0"
+        }
+       ],
+       "fromAddress": "thor16s4sk5pu0g0j4plmednegs9ylt6fzz68uyn9qk",
+       "gas": [],
+       "id": "00012DC3BBB2FD1E6C6EEECAA37AA166B65A460AAC0B5837E06391D0852C90FF",
+       "memo": "=<:BASE~USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913:thor16s4sk5pu0g0j4plmednegs9ylt6fzz68uyn9qk:5083870683/14400/0",
+       "toAddress": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0"
+      },
+      "version": "v2"
+     },
+     {
+      "affiliateAddress": "thor1awn7l5a8u9a7mlypcsgevrjfe2gtyhjwnsng25",
+      "affiliateBasisPoints": "125",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "bc1ql4vmkhp5w7zf9tj8yf8dne892dkkh7sd06nqly",
+      "index": 0,
+      "initialBlockHeight": "29285812",
+      "signer": "Ea6ePBvYNI2gFYIE8yAaLd87gNQ=",
+      "state": {
+       "count": "0",
+       "deposit": "100000000000",
+       "failedSwapReasons": [],
+       "failedSwaps": [],
+       "in": "0",
+       "intermediateRune": "0",
+       "interval": "43200",
+       "lastHeight": "0",
+       "out": "0",
+       "quantity": "1",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "43200",
+      "streamQuantity": "0",
+      "swapType": "limit",
+      "targetAsset": {
+       "chain": "BTC",
+       "secured": false,
+       "symbol": "BTC",
+       "synth": false,
+       "ticker": "BTC",
+       "trade": false
+      },
+      "tradeTarget": "2336000",
+      "tx": {
+       "chain": "TRON",
+       "coins": [
+        {
+         "amount": "100000000000",
+         "asset": {
+          "chain": "TRON",
+          "secured": false,
+          "symbol": "USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+          "synth": false,
+          "ticker": "USDT",
+          "trade": false
+         },
+         "decimals": "6"
+        }
+       ],
+       "fromAddress": "TM4o2ViLBkJxa5JUUtSRKHpxD9aZuRYuy5",
+       "gas": [
+        {
+         "amount": "784550000",
+         "asset": {
+          "chain": "TRON",
+          "secured": false,
+          "symbol": "TRX",
+          "synth": false,
+          "ticker": "TRX",
+          "trade": false
+         },
+         "decimals": "6"
+        }
+       ],
+       "id": "2CF59B87D8E14A92F28CA59D74A1638829CA1957F50AFB2015AC3A70E50C4498",
+       "memo": "=<:b:bc1ql4vmkhp5w7zf9tj8yf8dne892dkkh7sd06nqly:2336000/43200/0:w1:125",
+       "toAddress": "TBk6ngpSsKJZYecWsi8M8uTFvDrLbidNFg"
+      },
+      "version": "v2"
+     },
+     {
+      "affiliateAddress": "",
+      "affiliateBasisPoints": "0",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "bc1quufk360c5f2d5lyhx37y6phx7s3aps5sxape4v",
+      "index": 0,
+      "initialBlockHeight": "29306279",
+      "signer": "Ea6ePBvYNI2gFYIE8yAaLd87gNQ=",
+      "state": {
+       "count": "2",
+       "deposit": "2000000000",
+       "failedSwapReasons": [
+        "emit asset 7131963 less than price limit 7199933"
+       ],
+       "failedSwaps": [
+        "1"
+       ],
+       "in": "222222223",
+       "intermediateRune": "715706254724",
+       "interval": "43200",
+       "lastHeight": "29307943",
+       "out": "7200536",
+       "quantity": "9",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "43200",
+      "streamQuantity": "0",
+      "swapType": "limit",
+      "targetAsset": {
+       "chain": "BTC",
+       "secured": false,
+       "symbol": "BTC",
+       "synth": false,
+       "ticker": "BTC",
+       "trade": false
+      },
+      "tradeTarget": "64800000",
+      "tx": {
+       "chain": "ETH",
+       "coins": [
+        {
+         "amount": "2000000000",
+         "asset": {
+          "chain": "ETH",
+          "secured": false,
+          "symbol": "ETH",
+          "synth": false,
+          "ticker": "ETH",
+          "trade": false
+         },
+         "decimals": "0"
+        }
+       ],
+       "fromAddress": "0x71a10fb37d83df9b9fbb5dbb5cbdb7155a19b756",
+       "gas": [
+        {
+         "amount": "275",
+         "asset": {
+          "chain": "ETH",
+          "secured": false,
+          "symbol": "ETH",
+          "synth": false,
+          "ticker": "ETH",
+          "trade": false
+         },
+         "decimals": "0"
+        }
+       ],
+       "id": "0AE25EA217DF5C36C812A3FC2B7616642B7A9DD852B10605D5098EC4E529313B",
+       "memo": "=<:BTC.BTC:bc1quufk360c5f2d5lyhx37y6phx7s3aps5sxape4v:64800000/43200/0:tdex:0",
+       "toAddress": "0x1375A84f38EdbEFe8DfB6f25F849218bBC9AbC13"
+      },
+      "version": "v2"
+     },
+     {
+      "affiliateAddress": "thor1hea8ff3wr2pglnzktw26hd6jlpkj709dzte8ue",
+      "affiliateBasisPoints": "1",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "0xC7Ad742B0DB398f419D024D16e96C2322609510E",
+      "index": 0,
+      "initialBlockHeight": "29306150",
+      "signer": "Ea6ePBvYNI2gFYIE8yAaLd87gNQ=",
+      "state": {
+       "count": "351",
+       "deposit": "4639932280",
+       "failedSwapReasons": [
+        "emit asset 197524313 less than price limit 198348576"
+       ],
+       "failedSwaps": [
+        "309"
+       ],
+       "in": "2255522780",
+       "intermediateRune": "224611033385240",
+       "interval": "0",
+       "lastHeight": "29307983",
+       "out": "69945617825",
+       "quantity": "720",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "0",
+      "streamQuantity": "720",
+      "swapType": "market",
+      "targetAsset": {
+       "chain": "ETH",
+       "secured": false,
+       "symbol": "ETH",
+       "synth": false,
+       "ticker": "ETH",
+       "trade": false
+      },
+      "tradeTarget": "143282576111",
+      "tx": {
+       "chain": "BTC",
+       "coins": [
+        {
+         "amount": "4639932280",
+         "asset": {
+          "chain": "BTC",
+          "secured": false,
+          "symbol": "BTC",
+          "synth": false,
+          "ticker": "BTC",
+          "trade": false
+         },
+         "decimals": "0"
+        }
+       ],
+       "fromAddress": "bc1qfuv2h9pr0v908ljdupxvys8jne5mrg37emq5eh",
+       "gas": [
+        {
+         "amount": "24686",
+         "asset": {
+          "chain": "BTC",
+          "secured": false,
+          "symbol": "BTC",
+          "synth": false,
+          "ticker": "BTC",
+          "trade": false
+         },
+         "decimals": "0"
+        }
+       ],
+       "id": "6164E71035F2E56272657C5B1D9369D9F726E4D1CC84EDEE8437C76A8E35F49A",
+       "memo": "=:e:0xC7Ad742B0DB398f419D024D16e96C2322609510E:143282576111/0/720:sto/x3:0/1",
+       "toAddress": "bc1q62jdkwdwxhuxrtdz85e2gftc50fshnf3u7ze8w"
+      },
+      "version": "v2"
+     },
+     {
+      "affiliateAddress": "",
+      "affiliateBasisPoints": "0",
+      "aggregator": "",
+      "aggregatorTargetAddress": "",
+      "aggregatorTargetLimit": "",
+      "destination": "thor16c7cy40nu3pqxqalcdcj4arckvgxem8ee6g6me",
+      "index": 0,
+      "initialBlockHeight": "29307622",
+      "signer": "1j2CVfPkQgMDv8NxKvR4sxBs7Pk=",
+      "state": {
+       "count": "38",
+       "deposit": "26810771524",
+       "failedSwapReasons": [
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527",
+        "emit asset 2979493648 less than price limit 2980970527"
+       ],
+       "failedSwaps": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37"
+       ],
+       "in": "0",
+       "intermediateRune": "0",
+       "interval": "7200",
+       "lastHeight": "29308315",
+       "out": "0",
+       "quantity": "9",
+       "ttl": "0",
+       "withdrawn": "0"
+      },
+      "streamInterval": "7200",
+      "streamQuantity": "0",
+      "swapType": "limit",
+      "targetAsset": {
+       "chain": "BSC",
+       "secured": true,
+       "symbol": "USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+       "synth": false,
+       "ticker": "USDC",
+       "trade": false
+      },
+      "tradeTarget": "26828734740",
+      "tx": {
+       "chain": "THOR",
+       "coins": [
+        {
+         "amount": "26810771524",
+         "asset": {
+          "chain": "BASE",
+          "secured": true,
+          "symbol": "USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+          "synth": false,
+          "ticker": "USDC",
+          "trade": false
+         },
+         "decimals": "0"
+        }
+       ],
+       "fromAddress": "thor16c7cy40nu3pqxqalcdcj4arckvgxem8ee6g6me",
+       "gas": [],
+       "id": "01E5DBF6E2061F75BD39B4F8F717A2D21B78A0178841341031C2ACAD14B11FE2",
+       "memo": "=<:BSC-USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D:thor16c7cy40nu3pqxqalcdcj4arckvgxem8ee6g6me:26828734740/7200/0",
+       "toAddress": "thor1g98cy3n9mmjrpn0sxmn63lztelera37n8n67c0"
+      },
+      "version": "v2"
+     }
+    ]
+   }
+  },
+  "oracle_prices": {
+   "request": {},
+   "response": {
+    "prices": [
+     {
+      "price": "0.9058",
+      "symbol": "ATOM"
+     },
+     {
+      "price": "5.5801",
+      "symbol": "AVAX"
+     },
+     {
+      "price": "180.9353",
+      "symbol": "BCH"
+     },
+     {
+      "price": "458.8457",
+      "symbol": "BNB"
+     },
+     {
+      "price": "48319.58735",
+      "symbol": "BTC"
+     },
+     {
+      "price": "0.04621",
+      "symbol": "DOGE"
+     },
+     {
+      "price": "1547.3365",
+      "symbol": "ETH"
+     },
+     {
+      "price": "39.7801",
+      "symbol": "LTC"
+     },
+     {
+      "price": "0.4825",
+      "symbol": "RUNE"
+     },
+     {
+      "price": "59.4322",
+      "symbol": "SOL"
+     },
+     {
+      "price": "0.2862",
+      "symbol": "TRX"
+     },
+     {
+      "price": "0.9998",
+      "symbol": "USDC"
+     },
+     {
+      "price": "0.9989",
+      "symbol": "USDT"
+     },
+     {
+      "price": "0.7531",
+      "symbol": "XRP"
+     },
+     {
+      "price": "814.573",
+      "symbol": "ZEC"
+     }
+    ]
+   }
+  },
+  "oracle_price": {
+   "request": {
+    "symbol": "BTC"
+   },
+   "response": {
+    "price": {
+     "price": "48319.58735",
+     "symbol": "BTC"
+    }
+   }
+  },
+  "oracle_price_unknown": {
+   "request": {
+    "symbol": "NOPE"
+   },
+   "error": {
+    "status": 3,
+    "message": "fail to get price for symbol 'NOPE': Price not found: NOPE: invalid request"
+   }
+  },
+  "secured_assets": {
+   "request": {},
+   "response": {
+    "assets": [
+     {
+      "asset": "AVAX-AVAX",
+      "depth": "159121252196",
+      "supply": "159121252196"
+     },
+     {
+      "asset": "AVAX-SOL-0XFE6B19286885A4F7F55ADAD09C3CD1F906D2478F",
+      "depth": "11010291",
+      "supply": "11010291"
+     },
+     {
+      "asset": "AVAX-USDC-0XB97EF9EF8734C71904D8002F8B6BC66DD9C48A6E",
+      "depth": "1035325747752",
+      "supply": "1035325747752"
+     },
+     {
+      "asset": "AVAX-USDT-0X9702230A8EA53601F5CD2DC00FDBC13D4DF4A8C7",
+      "depth": "1209709571174",
+      "supply": "1209709571174"
+     },
+     {
+      "asset": "BASE-ETH",
+      "depth": "218590356",
+      "supply": "218590356"
+     },
+     {
+      "asset": "BASE-USDC-0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+      "depth": "5442526537790",
+      "supply": "5442526537790"
+     },
+     {
+      "asset": "BASE-VVV-0XACFE6019ED1A7DC6F7B508C02D1B04EC88CC21BF",
+      "depth": "55",
+      "supply": "55"
+     },
+     {
+      "asset": "BCH-BCH",
+      "depth": "8254275405",
+      "supply": "8254275405"
+     },
+     {
+      "asset": "BSC-BNB",
+      "depth": "5716551911",
+      "supply": "5716551911"
+     },
+     {
+      "asset": "BSC-BTCB-0X7130D2A12B9BCBFAE4F2634D864A1EE1CE3EAD9C",
+      "depth": "9427",
+      "supply": "9427"
+     },
+     {
+      "asset": "BSC-BUSD-0XE9E7CEA3DEDCA5984780BAFC599BD69ADD087D56",
+      "depth": "3650032631",
+      "supply": "3650032631"
+     },
+     {
+      "asset": "BSC-ETH-0X2170ED0880AC9A755FD29B2688956BD959F933F8",
+      "depth": "160611",
+      "supply": "160611"
+     },
+     {
+      "asset": "BSC-TWT-0X4B0F1812E5DF2A09796481FF14017E6005508003",
+      "depth": "3477812409",
+      "supply": "3477812409"
+     },
+     {
+      "asset": "BSC-USDC-0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+      "depth": "439047265692",
+      "supply": "439047265692"
+     },
+     {
+      "asset": "BSC-USDT-0X55D398326F99059FF775485246999027B3197955",
+      "depth": "1477184381881",
+      "supply": "1477184381881"
+     },
+     {
+      "asset": "BTC-BTC",
+      "depth": "3075508312",
+      "supply": "3075508312"
+     },
+     {
+      "asset": "DOGE-DOGE",
+      "depth": "44709838047843",
+      "supply": "44709838047843"
+     },
+     {
+      "asset": "ETH-AAVE-0X7FC66500C84A76AD7E9C93437BFC5AC33E2DDAE9",
+      "depth": "209574137",
+      "supply": "209574137"
+     },
+     {
+      "asset": "ETH-DAI-0X6B175474E89094C44DA98B954EEDEAC495271D0F",
+      "depth": "967642071643",
+      "supply": "967642071643"
+     },
+     {
+      "asset": "ETH-ETH",
+      "depth": "28279506526",
+      "supply": "28279506526"
+     },
+     {
+      "asset": "ETH-FOX-0XC770EEFAD204B5180DF6A14EE197D99D808EE52D",
+      "depth": "1341668030",
+      "supply": "1341668030"
+     },
+     {
+      "asset": "ETH-GUSD-0X056FD409E1D7A124BD7017459DFEA2F387B6D5CD",
+      "depth": "447414070835",
+      "supply": "447414070835"
+     },
+     {
+      "asset": "ETH-LINK-0X514910771AF9CA656AF840DFF83E8264ECF986CA",
+      "depth": "308631483",
+      "supply": "308631483"
+     },
+     {
+      "asset": "ETH-LUSD-0X5F98805A4E8BE255A32880FDEC7F6728C6568BA0",
+      "depth": "238884604219",
+      "supply": "238884604219"
+     },
+     {
+      "asset": "ETH-TGT-0X108A850856DB3F85D0269A2693D896B394C80325",
+      "depth": "3789171",
+      "supply": "3789171"
+     },
+     {
+      "asset": "ETH-THOR-0XA5F2211B9B8170F694421F2046281775E8468044",
+      "depth": "2489305975515",
+      "supply": "2489305975515"
+     },
+     {
+      "asset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "depth": "66713417930192",
+      "supply": "66713417930192"
+     },
+     {
+      "asset": "ETH-USDP-0X8E870D67F660D95D5BE530380D0EC0BD388289E1",
+      "depth": "191321539072",
+      "supply": "191321539072"
+     },
+     {
+      "asset": "ETH-USDT-0XDAC17F958D2EE523A2206206994597C13D831EC7",
+      "depth": "10201182307701",
+      "supply": "10201182307701"
+     },
+     {
+      "asset": "ETH-VTHOR-0X815C23ECA83261B6EC689B60CC4A58B54BC24D8D",
+      "depth": "35386298254",
+      "supply": "35386298287"
+     },
+     {
+      "asset": "ETH-WBTC-0X2260FAC5E5542A773AA44FBCFEDF7C193BC2C599",
+      "depth": "43764723",
+      "supply": "43764723"
+     },
+     {
+      "asset": "ETH-XRUNE-0X69FA0FEE221AD11012BAB0FDB45D444D3D2CE71C",
+      "depth": "1502972463674",
+      "supply": "1502972463674"
+     },
+     {
+      "asset": "ETH-YFI-0X0BC529C00C6401AEF6D220BE8C6EA1667F6AD93E",
+      "depth": "1344",
+      "supply": "1344"
+     },
+     {
+      "asset": "ETH-YUM-0XCE682C89C63D2850CB2CA898E44D6C7C30D897A6",
+      "depth": "5021353959976",
+      "supply": "5021353959976"
+     },
+     {
+      "asset": "GAIA-ATOM",
+      "depth": "685303996999",
+      "supply": "685303996999"
+     },
+     {
+      "asset": "LTC-LTC",
+      "depth": "44463364342",
+      "supply": "44463364342"
+     },
+     {
+      "asset": "SOL-SOL",
+      "depth": "16206323522",
+      "supply": "16206323522"
+     },
+     {
+      "asset": "TRON-TRX",
+      "depth": "2651436904789",
+      "supply": "2651436904789"
+     },
+     {
+      "asset": "TRON-USDT-TR7NHQJEKQXGTCI8Q8ZY4PL8OTSZGJLJ6T",
+      "depth": "1775487879638",
+      "supply": "1775487879638"
+     },
+     {
+      "asset": "XRP-XRP",
+      "depth": "1495092875367",
+      "supply": "1495092875367"
+     },
+     {
+      "asset": "ZEC-ZEC",
+      "depth": "14225479864",
+      "supply": "14225479864"
+     }
+    ]
+   }
+  },
+  "quotes": {
+   "at_past_height": {
+    "error": {
+     "message": "refusing quote on node with stale state: invalid request",
+     "status": 3
+    },
+    "request": {
+     "amount": "100000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "ETH.ETH",
+     "toAsset": "THOR.RUNE"
+    },
+    "height": 29308563
+   },
+   "l1_to_rune": {
+    "request": {
+     "amount": "100000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "ETH.ETH",
+     "toAsset": "THOR.RUNE"
+    },
+    "response": {
+     "dustThreshold": "1000",
+     "expectedAmountOut": "320126114962",
+     "expiry": "1798548063",
+     "fees": {
+      "affiliate": "0",
+      "asset": "THOR.RUNE",
+      "liquidity": "320446561",
+      "outbound": "0",
+      "slippageBps": "9",
+      "total": "320446561",
+      "totalBps": "9"
+     },
+     "gasRateUnits": "gwei",
+     "inboundAddress": "0xb9b983e45316b925b08b7bb793f3000ea4845dd7",
+     "inboundConfirmationBlocks": "2",
+     "inboundConfirmationSeconds": "24",
+     "maxStreamingQuantity": "1",
+     "memo": "=:r:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "notes": "Base Asset: Send the inbound_address the asset with the memo encoded in hex in the data field. Tokens: First approve router to spend tokens from user: asset.approve(router, amount). Then call router.depositWithExpiry(inbound_address, asset, amount, memo, expiry). Asset is the token contract address. Amount should be in native asset decimals (eg 1e18 for most tokens). Do not swap to smart contract addresses.",
+     "outboundDelayBlocks": "0",
+     "outboundDelaySeconds": "0",
+     "recommendedGasRate": "15",
+     "recommendedMinAmountIn": "51447",
+     "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+     "streamingSwapBlocks": "1",
+     "streamingSwapSeconds": "6",
+     "totalSwapSeconds": "30",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry. Rapid streaming time is a best-case estimate. Actual execution may take longer due to direction skipping, swap failures, or queue budget limits."
+    }
+   },
+   "native_to_native": {
+    "request": {
+     "amount": "100000000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "THOR.RUNE",
+     "toAsset": "THOR.TCY"
+    },
+    "response": {
+     "dustThreshold": "",
+     "expectedAmountOut": "395504804932",
+     "expiry": "1798548069",
+     "fees": {
+      "affiliate": "0",
+      "asset": "THOR.TCY",
+      "liquidity": "403209666",
+      "outbound": "0",
+      "slippageBps": "10",
+      "total": "403209666",
+      "totalBps": "10"
+     },
+     "gasRateUnits": "",
+     "inboundAddress": "",
+     "inboundConfirmationBlocks": "0",
+     "inboundConfirmationSeconds": "0",
+     "maxStreamingQuantity": "2",
+     "memo": "=:THOR.TCY:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:0/0/2",
+     "notes": "Broadcast a MsgDeposit to the THORChain network with the appropriate memo. Do not use multi-in, multi-out transactions.",
+     "outboundDelayBlocks": "0",
+     "outboundDelaySeconds": "0",
+     "recommendedGasRate": "",
+     "recommendedMinAmountIn": "0",
+     "router": "",
+     "streamingSwapBlocks": "1",
+     "streamingSwapSeconds": "6",
+     "totalSwapSeconds": "6",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry. Rapid streaming time is a best-case estimate. Actual execution may take longer due to direction skipping, swap failures, or queue budget limits."
+    }
+   },
+   "no_destination": {
+    "request": {
+     "amount": "100000000",
+     "fromAsset": "ETH.ETH",
+     "toAsset": "THOR.RUNE"
+    },
+    "response": {
+     "dustThreshold": "1000",
+     "expectedAmountOut": "320126114962",
+     "expiry": "1798548069",
+     "fees": {
+      "affiliate": "0",
+      "asset": "THOR.RUNE",
+      "liquidity": "320446561",
+      "outbound": "0",
+      "slippageBps": "9",
+      "total": "320446561",
+      "totalBps": "9"
+     },
+     "gasRateUnits": "gwei",
+     "inboundAddress": "0xb9b983e45316b925b08b7bb793f3000ea4845dd7",
+     "inboundConfirmationBlocks": "2",
+     "inboundConfirmationSeconds": "24",
+     "maxStreamingQuantity": "1",
+     "memo": "",
+     "notes": "Base Asset: Send the inbound_address the asset with the memo encoded in hex in the data field. Tokens: First approve router to spend tokens from user: asset.approve(router, amount). Then call router.depositWithExpiry(inbound_address, asset, amount, memo, expiry). Asset is the token contract address. Amount should be in native asset decimals (eg 1e18 for most tokens). Do not swap to smart contract addresses.",
+     "outboundDelayBlocks": "0",
+     "outboundDelaySeconds": "0",
+     "recommendedGasRate": "15",
+     "recommendedMinAmountIn": "51447",
+     "router": "0xD37BbE5744D730a1d98d8DC97c42F0Ca46aD7146",
+     "streamingSwapBlocks": "1",
+     "streamingSwapSeconds": "6",
+     "totalSwapSeconds": "30",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry. Rapid streaming time is a best-case estimate. Actual execution may take longer due to direction skipping, swap failures, or queue budget limits."
+    }
+   },
+   "rune_to_l1": {
+    "request": {
+     "amount": "100000000000",
+     "destination": "0x9c99554e444d80ebc127f55e6b28ac02536b784a",
+     "fromAsset": "THOR.RUNE",
+     "toAsset": "ETH.ETH"
+    },
+    "response": {
+     "dustThreshold": "",
+     "expectedAmountOut": "31138745",
+     "expiry": "1798548069",
+     "fees": {
+      "affiliate": "0",
+      "asset": "ETH.ETH",
+      "liquidity": "31196",
+      "outbound": "16144",
+      "slippageBps": "10",
+      "total": "47340",
+      "totalBps": "15"
+     },
+     "gasRateUnits": "",
+     "inboundAddress": "",
+     "inboundConfirmationBlocks": "0",
+     "inboundConfirmationSeconds": "0",
+     "maxStreamingQuantity": "1",
+     "memo": "=:e:0x9c99554e444d80ebc127f55e6b28ac02536b784a",
+     "notes": "Broadcast a MsgDeposit to the THORChain network with the appropriate memo. Do not use multi-in, multi-out transactions.",
+     "outboundDelayBlocks": "0",
+     "outboundDelaySeconds": "0",
+     "recommendedGasRate": "",
+     "recommendedMinAmountIn": "164942235",
+     "router": "",
+     "streamingSwapBlocks": "1",
+     "streamingSwapSeconds": "6",
+     "totalSwapSeconds": "6",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry. Rapid streaming time is a best-case estimate. Actual execution may take longer due to direction skipping, swap failures, or queue budget limits."
+    }
+   },
+   "secured_streaming": {
+    "request": {
+     "amount": "1000000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "ETH-ETH",
+     "streamingInterval": "1",
+     "streamingQuantity": "0",
+     "toAsset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+    },
+    "response": {
+     "dustThreshold": "1000",
+     "expectedAmountOut": "1541073144100",
+     "expiry": "1798548063",
+     "fees": {
+      "affiliate": "0",
+      "asset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "liquidity": "3237054800",
+      "outbound": "0",
+      "slippageBps": "20",
+      "total": "3237054800",
+      "totalBps": "20"
+     },
+     "gasRateUnits": "gwei",
+     "inboundAddress": "",
+     "inboundConfirmationBlocks": "0",
+     "inboundConfirmationSeconds": "0",
+     "maxStreamingQuantity": "7",
+     "memo": "=:ETH-USDC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:0/1/0",
+     "notes": "Broadcast a MsgDeposit to the THORChain network with the appropriate memo. Do not use multi-in, multi-out transactions.",
+     "outboundDelayBlocks": "31",
+     "outboundDelaySeconds": "186",
+     "recommendedGasRate": "15",
+     "recommendedMinAmountIn": "0",
+     "router": "",
+     "streamingSwapBlocks": "6",
+     "streamingSwapSeconds": "36",
+     "totalSwapSeconds": "186",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry."
+    }
+   },
+   "too_small": {
+    "error": {
+     "message": "amount less than dust threshold: invalid request",
+     "status": 3
+    },
+    "request": {
+     "amount": "1",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "ETH.ETH",
+     "toAsset": "THOR.RUNE"
+    }
+   },
+   "trading_halted": {
+    "error": {
+     "message": "failed to simulate swap: failed to simulate handler: trading is halted, can't process swap: invalid request",
+     "status": 3
+    },
+    "request": {
+     "amount": "10000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "BTC.BTC",
+     "toAsset": "THOR.RUNE"
+    }
+   },
+   "unknown_asset": {
+    "error": {
+     "message": "failed to calculate min swap amount: fail to convert dest fee to src asset pool does not exist: invalid request",
+     "status": 3
+    },
+    "request": {
+     "amount": "10000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "NOPE.NOPE",
+     "toAsset": "THOR.RUNE"
+    }
+   },
+   "with_affiliate_and_tolerance": {
+    "request": {
+     "affiliate": "rj",
+     "affiliateBps": "10",
+     "amount": "100000000",
+     "destination": "thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws",
+     "fromAsset": "ETH-ETH",
+     "liquidityToleranceBps": "100",
+     "toAsset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48"
+    },
+    "response": {
+     "dustThreshold": "1000",
+     "expectedAmountOut": "154051017677",
+     "expiry": "1798548069",
+     "fees": {
+      "affiliate": "154205223",
+      "asset": "ETH-USDC-0XA0B86991C6218B36C1D19D4A2E9EB0CE3606EB48",
+      "liquidity": "309228700",
+      "outbound": "0",
+      "slippageBps": "20",
+      "total": "463433923",
+      "totalBps": "29"
+     },
+     "gasRateUnits": "gwei",
+     "inboundAddress": "",
+     "inboundConfirmationBlocks": "0",
+     "inboundConfirmationSeconds": "0",
+     "maxStreamingQuantity": "1",
+     "memo": "=:ETH-USDC:thor166n4w5039meulfa3p6ydg60ve6ueac7tlt0jws:152510507500:rj:10",
+     "notes": "Broadcast a MsgDeposit to the THORChain network with the appropriate memo. Do not use multi-in, multi-out transactions.",
+     "outboundDelayBlocks": "3",
+     "outboundDelaySeconds": "18",
+     "recommendedGasRate": "15",
+     "recommendedMinAmountIn": "0",
+     "router": "",
+     "streamingSwapBlocks": "1",
+     "streamingSwapSeconds": "6",
+     "totalSwapSeconds": "18",
+     "vout": [],
+     "warning": "Do not cache this response. Do not send funds after the expiry. Rapid streaming time is a best-case estimate. Actual execution may take longer due to direction skipping, swap failures, or queue budget limits."
+    }
+   }
+  }
+ }
+}

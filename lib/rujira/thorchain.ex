@@ -18,8 +18,13 @@ defmodule Rujira.Thorchain do
   alias Rujira.Thorchain.LiquidityProvider
   alias Rujira.Thorchain.Mimir
   alias Rujira.Thorchain.Network
+  alias Rujira.Thorchain.Oracle
   alias Rujira.Thorchain.OutboundFee
   alias Rujira.Thorchain.Pool
+  alias Rujira.Thorchain.Quote
+  alias Rujira.Thorchain.SecuredAsset
+  alias Rujira.Thorchain.StreamingSwap
+  alias Rujira.Thorchain.SwapQueue
   alias Rujira.Thorchain.TxVoter
 
   # --- Block ---
@@ -53,6 +58,22 @@ defmodule Rujira.Thorchain do
   defdelegate inbound_address_from_id(id, opts \\ []), to: InboundAddress, as: :from_id
   defdelegate outbound_fees(opts \\ []), to: OutboundFee, as: :list
   defdelegate outbound_fee_from_id(id, opts \\ []), to: OutboundFee, as: :from_id
+
+  # --- Swaps ---
+
+  defdelegate streaming_swaps(opts \\ []), to: StreamingSwap, as: :list
+  defdelegate swap_queue(opts \\ []), to: SwapQueue, as: :list
+  defdelegate quote_swap(params, opts \\ []), to: Quote, as: :swap
+
+  # --- Oracle ---
+
+  defdelegate oracle_prices(opts \\ []), to: Oracle, as: :list
+  defdelegate oracle_price(symbol, opts \\ []), to: Oracle, as: :get
+
+  # --- Secured assets ---
+
+  defdelegate secured_assets(opts \\ []), to: SecuredAsset, as: :list
+  defdelegate secured_asset_from_id(id, opts \\ []), to: SecuredAsset, as: :from_id
 
   # --- Observed-tx voter ---
 
