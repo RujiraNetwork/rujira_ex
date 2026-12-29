@@ -29,43 +29,66 @@ defmodule Rujira.Events do
   @typedoc "A raw THORChain `BlockEvent` protobuf struct, as the node returns it."
   @type block_event :: %BlockEvent{}
 
+  @typedoc """
+  A cast event: its type, its attributes as a map, and the same attributes as
+  the ordered `{key, value}` pairs the chain wrote.
+  """
+  @type cast :: %{type: String.t() | nil, attributes: map(), pairs: [Event.pair()]}
+
   @doc """
   Casts a raw `BlockEvent` protobuf struct into the standard
-  `%{type: String.t(), attributes: map()}` format.
+  `%{type: String.t(), attributes: map()}` format, with the event's ordered
+  pairs beside it under `pairs`.
 
-  A `BlockEvent` whose pairs don't start with `%{key: "type"}` casts to
-  `%{type: nil, attributes: <all pairs as a map>}` instead of raising.
+  `attributes` is a map, so a key the event repeats keeps its **last** value;
+  the earlier ones are only in `pairs`. An event that repeats a key is two
+  things merged into one - a FIN `trade` filled from two sources carries two
+  `price` and two `side` - so check `pairs` before trusting the map where that
+  matters:
+
+      iex> event = %Thorchain.Types.BlockEvent{
+      ...>   event_kv_pair: [
+      ...>     %{key: "type", value: "trade"},
+      ...>     %{key: "price", value: "1.0"},
+      ...>     %{key: "price", value: "2.0"}
+      ...>   ]
+      ...> }
+      iex> Rujira.Events.cast(event)
+      %{
+        type: "trade",
+        attributes: %{"price" => "2.0"},
+        pairs: [{"price", "1.0"}, {"price", "2.0"}]
+      }
+
+  The leading `type` pair is the event's type and is in neither `attributes`
+  nor `pairs`. A `BlockEvent` whose pairs don't start with `%{key: "type"}`
+  casts to `%{type: nil, attributes: <all pairs as a map>, pairs: <all pairs>}`
+  instead of raising.
   """
-  @spec cast(block_event()) :: %{type: String.t() | nil, attributes: map()}
-  def cast(%BlockEvent{
-        event_kv_pair: [
-          %{key: "type", value: type}
-          | attributes
-        ]
-      }) do
-    attrs =
-      Enum.reduce(attributes, %{}, fn %{key: key, value: value}, acc ->
-        Map.put(acc, key, value)
-      end)
+  @spec cast(block_event()) :: cast()
+  def cast(%BlockEvent{event_kv_pair: [%{key: "type", value: type} | attributes]}),
+    do: cast(type, attributes)
 
-    %{type: type, attributes: attrs}
-  end
+  def cast(%BlockEvent{event_kv_pair: pairs}), do: cast(nil, pairs)
 
-  def cast(%BlockEvent{event_kv_pair: pairs}) do
-    attrs =
-      Enum.reduce(pairs, %{}, fn %{key: key, value: value}, acc ->
-        Map.put(acc, key, value)
-      end)
+  defp cast(type, kv_pairs) do
+    pairs = Enum.map(kv_pairs, fn %{key: key, value: value} -> {key, value} end)
 
-    %{type: nil, attributes: attrs}
+    # Last value wins, as `Map.put/3` over the pairs in order always did.
+    %{type: type, attributes: Map.new(pairs), pairs: pairs}
   end
 
   @doc """
   Parses a raw event into a typed struct from the matching protocol.
 
   Accepts:
-  - `%{type: String.t(), attributes: map()}` — already cast
+  - `%{type: String.t(), attributes: map()}` — already cast; an optional
+    `pairs: [{key, value}]`, as `cast/1` returns it, is kept on a generic
+    `Rujira.Events.Event`
   - `%BlockEvent{}` — raw protobuf, cast first
+
+  A typed struct is built from `attributes`, so where the event repeats a key
+  it holds that key's last value - see `cast/1`.
 
   Returns `{:ok, struct}` for known events or `{:ok, %Event{}}` for
   unrecognized events so consumers never lose data.
@@ -94,8 +117,8 @@ defmodule Rujira.Events do
 
   def parse(%BlockEvent{} = event), do: event |> cast() |> parse()
 
-  def parse(%{type: type, attributes: attrs}) do
-    event = Event.new(type, attrs)
+  def parse(%{type: type, attributes: attrs} = cast) do
+    event = Event.new(type, attrs, pairs(cast))
     route(event)
   end
 
@@ -127,6 +150,9 @@ defmodule Rujira.Events do
   def data_error?(reason) when is_atom(reason), do: invalid?(reason)
   def data_error?({reason, _detail}) when is_atom(reason), do: invalid?(reason)
   def data_error?(_reason), do: false
+
+  defp pairs(%{pairs: pairs}) when is_list(pairs), do: pairs
+  defp pairs(_cast), do: []
 
   defp invalid?(reason), do: match?("invalid_" <> _, Atom.to_string(reason))
 

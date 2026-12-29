@@ -1,7 +1,7 @@
 defmodule Rujira.EventsTest do
   use ExUnit.Case, async: true
 
-  doctest Rujira.Events, only: [data_error?: 1]
+  doctest Rujira.Events, only: [data_error?: 1, cast: 1]
 
   alias Rujira.Brune.Events.Event, as: BruneEvent
   alias Rujira.Brune.Events.NodeBond, as: BruneNodeBond
@@ -362,6 +362,120 @@ defmodule Rujira.EventsTest do
 
       assert %{type: nil, attributes: %{}} = Events.cast(block_event)
     end
+  end
+
+  describe "cast/1 — ordered pairs" do
+    test "keeps every pair in order, without the leading type" do
+      block_event = %Thorchain.Types.BlockEvent{
+        event_kv_pair: [
+          %{key: "type", value: "swap"},
+          %{key: "pool", value: "BTC.BTC"},
+          %{key: "id", value: "123"}
+        ]
+      }
+
+      assert Events.cast(block_event) == %{
+               type: "swap",
+               attributes: %{"pool" => "BTC.BTC", "id" => "123"},
+               pairs: [{"pool", "BTC.BTC"}, {"id", "123"}]
+             }
+    end
+
+    test "a repeated key keeps its last value in the map and every value in the pairs" do
+      assert %{attributes: attributes, pairs: pairs} = Events.cast(two_fill_trade())
+
+      assert Map.get(attributes, "price") == "mm:1.0002"
+      assert Map.get(attributes, "side") == "Quote"
+
+      assert for({"price", value} <- pairs, do: value) == ["fixed:1.0001", "mm:1.0002"]
+      assert for({"side", value} <- pairs, do: value) == ["Base", "Quote"]
+      assert for({"offer", value} <- pairs, do: value) == ["1000"]
+    end
+
+    test "an event without a leading type keeps all its pairs" do
+      block_event = %Thorchain.Types.BlockEvent{
+        event_kv_pair: [%{key: "pool", value: "a"}, %{key: "pool", value: "b"}]
+      }
+
+      assert Events.cast(block_event) == %{
+               type: nil,
+               attributes: %{"pool" => "b"},
+               pairs: [{"pool", "a"}, {"pool", "b"}]
+             }
+    end
+
+    test "an event with no pairs has none" do
+      assert %{pairs: []} = Events.cast(%Thorchain.Types.BlockEvent{event_kv_pair: []})
+    end
+  end
+
+  describe "parse/1 — ordered pairs" do
+    test "a generic event from a BlockEvent carries its pairs" do
+      block_event = %Thorchain.Types.BlockEvent{
+        event_kv_pair: [
+          %{key: "type", value: "coin_spent"},
+          %{key: "spender", value: "thor1a"},
+          %{key: "amount", value: "1rune"},
+          %{key: "spender", value: "thor1b"}
+        ]
+      }
+
+      assert Events.parse(block_event) ==
+               {:ok,
+                %Events.Event{
+                  type: "coin_spent",
+                  attributes: %{"spender" => "thor1b", "amount" => "1rune"},
+                  pairs: [{"spender", "thor1a"}, {"amount", "1rune"}, {"spender", "thor1b"}]
+                }}
+    end
+
+    test "a cast map without pairs parses as before, with none" do
+      assert Events.parse(%{type: "coin_spent", attributes: %{"spender" => "thor1a"}}) ==
+               {:ok,
+                %Events.Event{type: "coin_spent", attributes: %{"spender" => "thor1a"}, pairs: []}}
+    end
+
+    test "pairs that are not a list are ignored rather than kept" do
+      assert {:ok, %Events.Event{pairs: []}} =
+               Events.parse(%{type: "coin_spent", attributes: %{}, pairs: nil})
+    end
+
+    test "a struct built the old way still matches a parsed event" do
+      assert {:ok, %Events.Event{type: "coin_spent", attributes: %{"spender" => "thor1a"}}} =
+               Events.parse(%{type: "coin_spent", attributes: %{"spender" => "thor1a"}})
+
+      assert %Events.Event{type: "x", attributes: %{}} == Events.Event.new("x", %{})
+      assert Events.Event.new("x", %{}, [{"a", "1"}]).pairs == [{"a", "1"}]
+    end
+
+    test "a typed event is built from the map, so it holds a repeated key's last value" do
+      assert {:ok, %FinEvent{data: %Trade{} = trade}} = Events.parse(two_fill_trade())
+
+      # One struct for two fills: the caller that must not merge them reads
+      # `cast/1`'s pairs first.
+      assert trade.side == :quote
+      assert %{pairs: pairs} = Events.cast(two_fill_trade())
+      assert Enum.count(pairs, &match?({"price", _}, &1)) == 2
+    end
+  end
+
+  # The shape of the mainnet event behind this: one FIN `trade` with two `price`
+  # and two `side` attributes but one `offer`, `bid` and `rate` - two fills, a
+  # fixed order and the market maker, in one event.
+  defp two_fill_trade do
+    %Thorchain.Types.BlockEvent{
+      event_kv_pair: [
+        %{key: "type", value: "wasm-rujira-fin/trade"},
+        %{key: "_contract_address", value: "thor1abc"},
+        %{key: "price", value: "fixed:1.0001"},
+        %{key: "side", value: "Base"},
+        %{key: "price", value: "mm:1.0002"},
+        %{key: "side", value: "Quote"},
+        %{key: "offer", value: "1000"},
+        %{key: "bid", value: "1000"},
+        %{key: "rate", value: "1.0002"}
+      ]
+    }
   end
 
   describe "parse/1 — raw BlockEvent proto" do

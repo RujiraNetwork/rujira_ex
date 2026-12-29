@@ -88,6 +88,15 @@ Takes a `BlockEvent` protobuf (generated into Thorchain.Types) and flattens its
 shape used by the rest of the pipeline. The first pair is always `{"type",
 value}`; the remaining pairs are folded into the attributes map.
 
+A map holds one value per key, so where an event repeats a key `attributes`
+keeps the **last** value. The cast map also carries `pairs`, the same
+attributes as the ordered `{key, value}` list the chain wrote, repeated keys
+included. An event that repeats a key is usually two things in one - a FIN
+`trade` filled from two sources carries two `price` and two `side` - and every
+typed struct is built from the map, so a caller that must not merge them
+checks `pairs` here, before `parse/1`. A generic `%Rujira.Events.Event{}`
+keeps `pairs` too.
+
 Callers that already have a cast map can skip this step and call `parse/1`
 directly.
 

@@ -148,7 +148,7 @@ raw input → Events.cast/1 → Events.parse/1 → route/1 → Protocol.parse/1 
 
 | Layer | Input | Output | Responsibility |
 |-------|-------|--------|----------------|
-| `Events.cast/1` | `BlockEvent` proto | `%{type, attributes}` | Normalize raw input |
+| `Events.cast/1` | `BlockEvent` proto | `%{type, attributes, pairs}` | Normalize raw input; `attributes` keeps a repeated key's last value, `pairs` every pair in order |
 | `Events.parse/1` | `%{type, attributes}` | `{:ok, envelope}` | Create `%Event{}`, route to protocol |
 | `Events.route/1` (private) | `%Event{}` | `{:ok, envelope}` | Dispatch by type prefix |
 | `Protocol.Events.parse/1` | `%Event{}` | `{:ok, %ProtocolEvent{}}` | Extract fields, match action, delegate to sub-event, wrap |

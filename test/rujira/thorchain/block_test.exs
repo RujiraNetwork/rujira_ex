@@ -210,7 +210,12 @@ defmodule Rujira.Thorchain.BlockTest do
 
       assert Enum.map(events, &{&1.event_idx, &1.event}) == [
                {0, %Events.Event{type: "begin_a", attributes: %{}}},
-               {1, %Events.Event{type: nil, attributes: %{"pool" => "BTC.BTC"}}},
+               {1,
+                %Events.Event{
+                  type: nil,
+                  attributes: %{"pool" => "BTC.BTC"},
+                  pairs: [{"pool", "BTC.BTC"}]
+                }},
                {2, %Events.Event{type: "begin_b", attributes: %{}}}
              ]
     end
@@ -516,7 +521,7 @@ defmodule Rujira.Thorchain.BlockTest do
 
       capture_log(fn ->
         assert {:ok, %Block{events: [%{event: unparsed}, %{event: typed}]}} = Block.get(height)
-        assert %Events.Event{type: "set_mimir"} = unparsed
+        assert %Events.Event{type: "set_mimir", pairs: [{"key", "HALTTHORCHAIN"}]} = unparsed
         assert %TcEvent{data: %Transfer{}} = typed
       end)
     end

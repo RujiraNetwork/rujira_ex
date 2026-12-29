@@ -4,6 +4,27 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `Rujira.Events.Event` has a `pairs` field: the event's attributes as the
+  ordered `{key, value}` list the chain wrote, repeated keys included.
+  `Rujira.Events.cast/1` returns the same list under `pairs`, beside `type` and
+  `attributes`. `attributes` is a map, so a key an event repeats keeps only its
+  last value there, as it always has; that rule is now documented. It happens
+  on mainnet: a FIN `trade` filled from two sources carries two `price` and two
+  `side` attributes, and parses as one trade. A typed struct is still built
+  from the map, so a caller that must not merge such fills checks `cast/1`'s
+  `pairs` before `parse/1`.
+
+  `pairs` is filled for every event that comes from a `BlockEvent`, so for the
+  generic events of a `Rujira.Thorchain.Block` as well, and is `[]` for an event
+  parsed from a bare `%{type, attributes}` map. Matching on
+  `%Rujira.Events.Event{type: _, attributes: _}` is unaffected. Comparing a
+  parsed generic event with `==` against a struct built without `pairs` is not:
+  such a comparison needs the field, or a match instead.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

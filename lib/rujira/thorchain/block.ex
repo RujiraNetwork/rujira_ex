@@ -417,7 +417,7 @@ defmodule Rujira.Thorchain.Block do
           __MODULE__,
           "event",
           "height=#{height} stage=#{stage} tx_idx=#{tx_idx} event_idx=#{event_idx} type=#{type}",
-          fn -> Events.Event.new(type, attrs) end
+          fn -> Events.Event.new(type, attrs, Map.get(cast, :pairs, [])) end
         )
     end
   end
