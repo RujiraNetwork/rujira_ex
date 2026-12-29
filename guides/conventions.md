@@ -138,6 +138,11 @@ key, so `""` is an absent value rather than a parse failure.
 
 For plain strings, `Rujira.String.nil_if_empty/1` applies the same rule.
 
+These parsers are lenient and round to a number of significant digits. To
+replay what a contract computes, to the atomic, use `Rujira.CosmWasm.Decimal`
+or `Rujira.CosmWasm.Decimal256`: their `from_string/1` is strict (`""` and
+`nil` are errors there) and their arithmetic rounds as CosmWasm does.
+
 ## Math
 
 All arithmetic on amounts, prices and rates goes through `Rujira.Math` rather
@@ -260,7 +265,10 @@ Use consistent error atoms across the codebase:
 |------|------|
 | `:invalid_amount` | `Amount.new/1` fails |
 | `:invalid_integer` | `Math.to_integer/1` fails |
-| `:invalid_decimal` | `Math.to_decimal/1` fails |
+| `:invalid_decimal` | `Math.to_decimal/1` fails, or `Rujira.CosmWasm.Decimal` / `Decimal256` is given a string or an argument that is not a value of the type |
+| `:overflow` | A `Rujira.CosmWasm.Decimal` / `Decimal256` result is above the type's bound, where CosmWasm panics or errs |
+| `:underflow` | `Rujira.CosmWasm.Decimal.sub/2` / `Decimal256.sub/2` would go below zero |
+| `:divide_by_zero` | `Rujira.CosmWasm.Decimal` / `Decimal256` `divide/2` or `from_ratio/2` with a zero divisor |
 | `:invalid_time` | An RFC3339 timestamp from the chain cannot be parsed |
 | `:invalid_id` | ID format doesn't match expected pattern |
 | `:invalid_denom` | Denom not recognized by `Assets.from_denom/1` |
