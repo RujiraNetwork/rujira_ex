@@ -70,6 +70,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `Rujira.Amount.new/1` no longer raises on a wide value. It floored through
+  `Decimal.round/3`, which works within the 34 digits of the `Decimal.Context`
+  and raised `Decimal.Error` from 35 digits on - a `Uint128` has up to 39 and
+  a `Uint256` up to 78, so a large enough amount in a contract's answer
+  crashed the caller instead of returning. It now floors with integer
+  arithmetic: every value up to `Rujira.Math.max_digits/0` (96) digits is
+  kept exactly, a wider one and a `Decimal` that is `NaN` or an infinity are
+  `{:error, :invalid_amount}`. Every result that did not raise before is
+  unchanged.
+
 - `Rujira.Coin.from_asset_string/1` returns an error that is not the string's
   fault unchanged, as `parse/1` does, instead of relabelling every failure to
   resolve an id as `{:error, :invalid_coin_format}`. Its spec is widened to

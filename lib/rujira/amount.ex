@@ -44,6 +44,15 @@ defmodule Rujira.Amount do
   Decimals and floats are floored to the nearest integer.
   `nil` and `""` pass through as `{:ok, nil}`.
 
+  It never raises, and a wide value is kept exactly: a `Uint128` has up to 39
+  digits and a `Uint256` up to 78.
+
+      iex> Rujira.Amount.new("340282366920938463463374607431768211455")
+      {:ok, 340282366920938463463374607431768211455}
+
+  A value below zero, one of more than `Rujira.Math.max_digits/0` digits, and
+  a `Decimal` that is not a number are `{:error, :invalid_amount}`.
+
   Returns `{:ok, amount}`, `{:ok, nil}`, or `{:error, :invalid_amount}`.
   """
   @spec new(nil | integer() | String.t() | Decimal.t() | float()) ::
@@ -59,13 +68,15 @@ defmodule Rujira.Amount do
     end
   end
 
-  def new(%Decimal{} = value) do
-    result =
-      value
-      |> Decimal.round(0, :floor)
-      |> Decimal.to_integer()
-
-    if result >= 0, do: {:ok, result}, else: {:error, :invalid_amount}
+  # Floored with integer arithmetic on the coefficient and the exponent.
+  # `Decimal.round/3` works in the `Decimal.Context`, whose 34 digits a
+  # `Uint128` (39) and a `Uint256` (78) both exceed: it raised on them.
+  def new(%Decimal{coef: coef, exp: exp, sign: sign}) when is_integer(coef) do
+    case floor(coef, exp) do
+      {:ok, result, _exact?} when sign == 1 -> {:ok, result}
+      {:ok, 0, true} -> {:ok, 0}
+      _negative_or_too_wide -> {:error, :invalid_amount}
+    end
   end
 
   def new(value) when is_float(value) and value >= 0 do
@@ -74,7 +85,30 @@ defmodule Rujira.Amount do
     |> new()
   end
 
+  # NaN, an infinity, or anything that is not a number
   def new(_), do: {:error, :invalid_amount}
+
+  # The whole part of `coef * 10^exp`, and whether that was all of it. A
+  # negative value with a fraction floors below zero, so only an exact zero
+  # is the amount `0`. Nothing wider than `Rujira.Math.max_digits/0` is built:
+  # an exponent is refused before it is raised.
+  defp floor(0, _exp), do: {:ok, 0, true}
+
+  defp floor(coef, exp) when exp >= 0 do
+    if digits(coef) + exp <= Rujira.Math.max_digits(),
+      do: {:ok, coef * 10 ** exp, true},
+      else: :error
+  end
+
+  defp floor(coef, exp) do
+    cond do
+      digits(coef) + exp > Rujira.Math.max_digits() -> :error
+      digits(coef) + exp <= 0 -> {:ok, 0, false}
+      true -> {:ok, div(coef, 10 ** -exp), rem(coef, 10 ** -exp) == 0}
+    end
+  end
+
+  defp digits(coef), do: coef |> Integer.digits() |> length()
 
   @doc """
   Normalizes an amount from `from_decimals` precision to 8 decimal places.
