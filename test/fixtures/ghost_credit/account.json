@@ -1,0 +1,43 @@
+{
+ "account": "thor10sdka6pqvkgleuw5sswffpqz666t5gsg879fwqfmgwpg9rchwvhs8tqn6p",
+ "collaterals": [
+  {
+   "collateral": {
+    "coin": {
+     "amount": "40129559848",
+     "denom": "ltc-ltc"
+    }
+   },
+   "value_adjusted": "1765432567852.21536",
+   "value_full": "2522046525503.1648"
+  }
+ ],
+ "debts": [
+  {
+   "debt": {
+    "addr": "thor10sdka6pqvkgleuw5sswffpqz666t5gsg879fwqfmgwpg9rchwvhs8tqn6p",
+    "borrower": {
+     "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+     "available": "21326920563206",
+     "current": "28673079436794",
+     "denom": "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "limit": "50000000000000",
+     "shares": "26143870766292.652754327021292473"
+    },
+    "current": "1518341039778",
+    "shares": "1384410488960.331368467598923446"
+   },
+   "value": "1518189205674.0222"
+  }
+ ],
+ "liquidation_preferences": {
+  "messages": [],
+  "order": {
+   "limit": 100,
+   "map": {}
+  }
+ },
+ "ltv": "0.859953097795752264",
+ "owner": "thor1fm2h9mp4xrrumdrjk2w97hltnrt2u2twpdc202",
+ "tag": "single"
+}

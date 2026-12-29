@@ -27,6 +27,7 @@ defmodule Rujira.Ghost.Credit.Account do
   alias Rujira.Ghost.Credit.Collateral
   alias Rujira.Ghost.Credit.Debt
   alias Rujira.Ghost.Credit.LiquidationPreferences
+  alias Rujira.Ghost.Credit.Strict
   alias Rujira.Math
   alias Rujira.Node
   alias Rujira.String
@@ -51,7 +52,7 @@ defmodule Rujira.Ghost.Credit.Account do
           owner: String.t() | nil,
           account: String.t() | nil,
           tag: String.t() | nil,
-          collaterals: [Collateral.t()],
+          collaterals: [Collateral.t() | Collateral.Unknown.t()],
           debts: [Debt.t()],
           ltv: Decimal.t(),
           liquidation_preferences: LiquidationPreferences.t() | nil
@@ -94,6 +95,28 @@ defmodule Rujira.Ghost.Credit.Account do
   end
 
   def new(_, _), do: {:error, :invalid_attrs}
+
+  @doc """
+  As `new/2`, with `strict: true` in `opts` for the strict decode - the one for
+  an answer that is archived, or that the caller does not want coerced.
+
+  It builds the same struct, never reads the node, and refuses what `new/2`
+  coerces: an amount must be a string of digits, a decimal a string of digits
+  with an optional fraction, and nothing may be missing. An empty `tag` stays
+  `""`, and a collateral of an unknown kind is kept as a
+  `Rujira.Ghost.Credit.Collateral.Unknown` rather than failing the account. An
+  error names the field: `{:error, {:invalid_attrs, "debts.0.debt.current"}}`.
+  See `Rujira.Ghost.Credit.Strict` for the full comparison.
+
+  Without `strict: true` this is `new/2`. The queries of this module decode
+  with `new/2`.
+  """
+  @spec new(String.t(), map(), strict: boolean()) :: {:ok, t()} | {:error, term()}
+  def new(credit, attrs, opts) when is_list(opts),
+    do: new(credit, attrs, opts, Keyword.get(opts, :strict, false))
+
+  defp new(credit, attrs, _opts, true), do: Strict.account(credit, attrs)
+  defp new(credit, attrs, _opts, _strict), do: new(credit, attrs)
 
   # --- Queries ---
 

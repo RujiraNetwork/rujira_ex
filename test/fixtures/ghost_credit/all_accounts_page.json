@@ -1,0 +1,567 @@
+{
+ "accounts": [
+  {
+   "account": "thor100pkv6a44wxv50cpn2jjcz4tykue669q9qwsjts6hxeetzh0ka7sala74g",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  },
+  {
+   "account": "thor100yk7wzwtcwtgerkt8rc4pqx6vrasxpmlcqd8jyq8unk2s7m902sfglsay",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1tumaj3y4l6q425d8kg0yjppljyuxv5prp2rtjs",
+   "tag": "single"
+  },
+  {
+   "account": "thor108el38n0uxlz52aykx59xkc53qpyangs3fetdfxp5lv0dqv7kluq0gt5rm",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1wfv0yc9xv0jhtu66y6zq9krjxgck3ndfw4ugje",
+   "tag": "single"
+  },
+  {
+   "account": "thor10949znl6mmw6tm98yq0klkh3vq8rq3l3p8u00evulkpm4cy2d8tsgt66q0",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor19hp283gdcvltsc6yuugrvf9zsvre62x4lphga7",
+   "tag": "single"
+  },
+  {
+   "account": "thor10c4vp7csfaq865q0xz9z03vskl9udtd85qdet394ea8vp4u9j7pq4d29qw",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor155t6cz464p8kqhl7lnkq8trjyuewvdfg0t5tm9",
+   "tag": "single"
+  },
+  {
+   "account": "thor10ej8yzfqng36zq20m9fue4vwrprusxy9z2mmta8v0q397nul8exsrmqeyp",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "2600219",
+       "denom": "eth-eth"
+      }
+     },
+     "value_adjusted": "4979623814.21778",
+     "value_full": "7113748306.0254"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor10ej8yzfqng36zq20m9fue4vwrprusxy9z2mmta8v0q397nul8exsrmqeyp",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "1932138567308",
+       "current": "800047179444",
+       "denom": "eth-usdt-0xdac17f958d2ee523a2206206994597c13d831ec7",
+       "limit": "25000000000000",
+       "shares": "771723073038.588224160613232464"
+      },
+      "current": "2240141582",
+      "shares": "2160833747.520948354276531827"
+     },
+     "value": "2239917567.8418"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.449816622983930274",
+   "owner": "thor1cyglcvuqt5nzvlst6ehhgquhz0c7nzcsy00ms6",
+   "tag": "single"
+  },
+  {
+   "account": "thor10eqwghfqej532ru6y7s2p58pvfkjutydc5gl2pq3yn7ravzt40fsjy0709",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor134z8zsts35ge7lrkfuy74sdxt58edg3zfq2de5",
+   "tag": "single"
+  },
+  {
+   "account": "thor10j5a8x7xyhg004xkl5antle576p0kuds4k27kgkz85xrx8pzlnqsteceh0",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1cyglcvuqt5nzvlst6ehhgquhz0c7nzcsy00ms6",
+   "tag": "single"
+  },
+  {
+   "account": "thor10sdka6pqvkgleuw5sswffpqz666t5gsg879fwqfmgwpg9rchwvhs8tqn6p",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "40129559848",
+       "denom": "ltc-ltc"
+      }
+     },
+     "value_adjusted": "1765432567852.21536",
+     "value_full": "2522046525503.1648"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor10sdka6pqvkgleuw5sswffpqz666t5gsg879fwqfmgwpg9rchwvhs8tqn6p",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "21326920563206",
+       "current": "28673079436794",
+       "denom": "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "limit": "50000000000000",
+       "shares": "26143870766292.652754327021292473"
+      },
+      "current": "1518341039778",
+      "shares": "1384410488960.331368467598923446"
+     },
+     "value": "1518189205674.0222"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.859953097795752264",
+   "owner": "thor1fm2h9mp4xrrumdrjk2w97hltnrt2u2twpdc202",
+   "tag": "single"
+  },
+  {
+   "account": "thor10vlddx9jvzh7atacx7x6ufe3sc24r06yx74d0re54vx0dj0vg9pstqz620",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  },
+  {
+   "account": "thor10wcxyh37947jtv8v3009xpyuv6gvv0sxw0vadlhrd34wzty287nqtvrjr2",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor169rg0c590z048k79tlnls8gee6l0fp7dmstsvc",
+   "tag": "single"
+  },
+  {
+   "account": "thor120pdzqj7dtrz9x2fmdt0zu2q8mc2eaz2w0xsc7mqgnzgaewfvmxq80un3u",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "90909",
+       "denom": "bch-bch"
+      }
+     },
+     "value_adjusted": "22179885.09282",
+     "value_full": "31685550.1326"
+    },
+    {
+     "collateral": {
+      "coin": {
+       "amount": "2907",
+       "denom": "btc-btc"
+      }
+     },
+     "value_adjusted": "174705803.30385",
+     "value_full": "249579719.0055"
+    },
+    {
+     "collateral": {
+      "coin": {
+       "amount": "122425",
+       "denom": "ltc-ltc"
+      }
+     },
+     "value_adjusted": "5385882.201",
+     "value_full": "7694117.43"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor120pdzqj7dtrz9x2fmdt0zu2q8mc2eaz2w0xsc7mqgnzgaewfvmxq80un3u",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "21326920563206",
+       "current": "28673079436794",
+       "denom": "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "limit": "50000000000000",
+       "shares": "26143870766292.652754327021292473"
+      },
+      "current": "5046924",
+      "shares": "4601742.141426871875883647"
+     },
+     "value": "5046419.3076"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.024948732501996652",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  },
+  {
+   "account": "thor120y3lrmq9zs5ffak028pxpylcypm7ekatjpe35fum35p4mtqdqxsnfpj6c",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor16eujukvmrvdfs6hqpwat5ee9u97eezd2nl0ueg",
+   "tag": "single"
+  },
+  {
+   "account": "thor126tyhn6cgf8ukxh6zy4njg6tnzhfxk9kqpdy4g4zdrpamuj7zglqsn4r6g",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "1770000",
+       "denom": "btc-btc"
+      }
+     },
+     "value_adjusted": "106374018523.5",
+     "value_full": "151962883605"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor126tyhn6cgf8ukxh6zy4njg6tnzhfxk9kqpdy4g4zdrpamuj7zglqsn4r6g",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "21326920563206",
+       "current": "28673079436794",
+       "denom": "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "limit": "50000000000000",
+       "shares": "26143870766292.652754327021292473"
+      },
+      "current": "58400763792",
+      "shares": "53249321357.144139708991762829"
+     },
+     "value": "58394923715.6208"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.548958519440724849",
+   "owner": "thor16eujukvmrvdfs6hqpwat5ee9u97eezd2nl0ueg",
+   "tag": "single"
+  },
+  {
+   "account": "thor127d0jnukp3zss9pnvqjckc23txdmmdde2strsp0rvplttvem6rns8g7vtx",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1mav6ktdxdsv029vxnfx8qc8guyxh2jl9smmy89",
+   "tag": "single"
+  },
+  {
+   "account": "thor127sm2d64s3ta2al3vz2ctfayc7gtmgfg0l85v4jrg0jj3ypfa74qtwht6e",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "10000",
+       "denom": "btc-btc"
+      }
+     },
+     "value_adjusted": "600983155.5",
+     "value_full": "858547365"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor127sm2d64s3ta2al3vz2ctfayc7gtmgfg0l85v4jrg0jj3ypfa74qtwht6e",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "21326920563206",
+       "current": "28673079436794",
+       "denom": "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+       "limit": "50000000000000",
+       "shares": "26143870766292.652754327021292473"
+      },
+      "current": "104116943",
+      "shares": "94932946"
+     },
+     "value": "104106531.3057"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.173227036985897685",
+   "owner": "thor1a3xfqx4yt4yhymhm22m36huuh3eklf49gztyvj",
+   "tag": "single"
+  },
+  {
+   "account": "thor12exge53jv66e7e7ha8nejavms87w9xewslernz26z4y3chcgay7q5v029w",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1cyglcvuqt5nzvlst6ehhgquhz0c7nzcsy00ms6",
+   "tag": "single"
+  },
+  {
+   "account": "thor12r9qtvu3aghtyfv5unmq89krc554pc9az72kykqw7qhnd8cjfnsqtandjj",
+   "collaterals": [
+    {
+     "collateral": {
+      "coin": {
+       "amount": "6",
+       "denom": "btc-btc"
+      }
+     },
+     "value_adjusted": "360589.8933",
+     "value_full": "515128.419"
+    }
+   ],
+   "debts": [
+    {
+     "debt": {
+      "addr": "thor12r9qtvu3aghtyfv5unmq89krc554pc9az72kykqw7qhnd8cjfnsqtandjj",
+      "borrower": {
+       "addr": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+       "available": "1932138567308",
+       "current": "800047179444",
+       "denom": "eth-usdt-0xdac17f958d2ee523a2206206994597c13d831ec7",
+       "limit": "25000000000000",
+       "shares": "771723073038.588224160613232464"
+      },
+      "current": "251041",
+      "shares": "242152.942411527844927817"
+     },
+     "value": "251015.8959"
+    }
+   ],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0.696125711130684094",
+   "owner": "thor1s7jkdvvv073p9gsxvwjwvrsletvarw96d22dfs",
+   "tag": "single"
+  },
+  {
+   "account": "thor12rnz364up8uncsr9qyne50ads6lmvrp7zpfy724x5l05gkhkq6dsrawj34",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  },
+  {
+   "account": "thor12uamckr5rgtfyrxufh75vcrqcu85ng4aaf6f2hujpgr2g3u9ptsszc0a0f",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1v3l4hxgmcd033tsu7gtc2gr052c8gx4sfgjqrl",
+   "tag": "single"
+  },
+  {
+   "account": "thor12ud67w96vch40aqydt5m5fakn46pjffaj3h8saraeswrtud6pldqvqgm48",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  },
+  {
+   "account": "thor12wd5qqez43mt34pjv5vjugd9ya9d2n0kgqyly9drzjtmv5razcuq7vj7g0",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1cyglcvuqt5nzvlst6ehhgquhz0c7nzcsy00ms6",
+   "tag": "single"
+  },
+  {
+   "account": "thor12wknyy2xg007wer4q6y05cwujpptxlhrxpca49j3478twhdr4l0s9enfkg",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1wu42unqwrs6f9743fr06ax6xt55es62y6wmwe3",
+   "tag": "single"
+  },
+  {
+   "account": "thor12xjdvgl70t9kpfvszv72qeu5y0lz8m98rm5cudsltkl8duanj8gqu89l26",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor1cups30hy0e54l8mrwux7707r7quk2syzhlk7w5",
+   "tag": "single"
+  },
+  {
+   "account": "thor12z8xudnmmpcuzq9kg04u5ysfhq9t909eaphkp74ntcm7fylghupshula9f",
+   "collaterals": [],
+   "debts": [],
+   "liquidation_preferences": {
+    "messages": [],
+    "order": {
+     "limit": 100,
+     "map": {}
+    }
+   },
+   "ltv": "0",
+   "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+   "tag": "single"
+  }
+ ]
+}

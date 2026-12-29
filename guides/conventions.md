@@ -287,6 +287,7 @@ Use consistent error atoms across the codebase:
 | `:invalid_coin_format` | `Coin.parse/1` cannot tokenize the input |
 | `:invalid_event` | `Events.parse/1` given a non-event shape |
 | `:invalid_attrs` | Sub-event `new/1`, or a resource `new/1`/`new/2`, got a map missing required keys |
+| `{:invalid_attrs, path}` | A strict decode (`Ghost.Credit.Account.new/3` or `Ghost.Credit.new/2` with `strict: true`) found the value at `path` (`"debts.0.debt.current"`) missing or malformed |
 | `:invalid_status` | `Brune.Node.new/1` got a node status string it doesn't recognise |
 | `:invalid_response` | `Bank.Balance.get/3` or `Bank.Supply.get/2` got a node reply with no `balance`/`amount` — a malformed response, not a real chain value |
 | `:not_found` | Resource lookup returns nothing — see "Entity ids" |

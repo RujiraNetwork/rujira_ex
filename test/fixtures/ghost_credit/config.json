@@ -1,0 +1,24 @@
+{
+ "adjustment_threshold": "0.9",
+ "code_id": 69,
+ "collateral_ratios": {
+  "avax-avax": "0.7",
+  "bch-bch": "0.7",
+  "bsc-bnb": "0.7",
+  "btc-btc": "0.7",
+  "doge-doge": "0.7",
+  "eth-eth": "0.7",
+  "eth-usdc-0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "0.7",
+  "eth-usdt-0xdac17f958d2ee523a2206206994597c13d831ec7": "0.7",
+  "gaia-atom": "0",
+  "ltc-ltc": "0.7",
+  "tron-trx": "0.7",
+  "xrp-xrp": "0.7"
+ },
+ "fee_address": "thor1jduxxzpyyvrgzx7zcnl7e5cdj34tnq5jxy00a4wp86szye25dndq575c0y",
+ "fee_liquidation": "0.01",
+ "fee_liquidator": "0.005",
+ "full_liquidation_threshold": "500000",
+ "liquidation_max_slip": "0.3",
+ "liquidation_threshold": "1"
+}

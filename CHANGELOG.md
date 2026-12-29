@@ -18,6 +18,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Rujira.Ghost.Credit.Account.new/3` and `Rujira.Ghost.Credit.new/2` take
+  `strict: true` for a strict decode of the contract's answer, for a caller
+  that archives it or does not want it coerced. It builds the same structs,
+  never reads the node (denoms are named with `metadata: false`), and refuses
+  what the default decode coerces: an amount must be a string of digits within
+  a `Uint128` (`"1.5"` and `1.0` are refused, not rounded down), a decimal a
+  string of digits with an optional fraction, and nothing may be missing. An
+  empty `tag` stays `""`. A collateral of a kind other than `coin` is kept as
+  the new `Rujira.Ghost.Credit.Collateral.Unknown` (`kind`, `raw`, and the two
+  values the contract reported) instead of failing the account. The config
+  decodes without an `address`, which the contract's answer does not carry.
+  An error names the field: `{:error, {:invalid_attrs, "debts.0.debt.current"}}`.
+  The default decode, and every query, is unchanged.
 - `Rujira.Assets.from_id/2` and `from_denom/2` take `metadata: false`, which
   names an asset without reading the node. Since 0.7.1 both read `x/ruji`'s
   denom metadata to name `THOR.RUJI`, so naming an asset this library names
