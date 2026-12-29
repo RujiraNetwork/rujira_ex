@@ -4,6 +4,40 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- **Streaming swaps.** `Rujira.Thorchain.streaming_swaps/1`
+  (`Rujira.Thorchain.StreamingSwap.list/1`) reads the streaming swaps in
+  progress: source and target asset as `Rujira.Assets.Asset`, `deposit`,
+  `in_amount`, `out_amount` and `trade_target` as integers, the failed
+  sub-swaps and THORNode's reasons.
+- **Swap queue.** `Rujira.Thorchain.swap_queue/1`
+  (`Rujira.Thorchain.SwapQueue.list/1`) reads the queued market and limit
+  swaps: the coin sent in as `Rujira.Coin`, the target asset, the trade
+  target, the memo, the affiliate, and how far each has got as a
+  `Rujira.Thorchain.SwapQueue.State`.
+- **Oracle prices.** `Rujira.Thorchain.oracle_prices/1` and
+  `oracle_price/2` (`Rujira.Thorchain.Oracle.list/1` and `get/2`) read the
+  enshrined oracle's USD prices into the existing `Rujira.Thorchain.Oracle`
+  struct, the price as a `Decimal`. A symbol the oracle does not price is
+  `{:error, :not_found}`. The struct is unchanged.
+- **Swap quote.** `Rujira.Thorchain.quote_swap/2`
+  (`Rujira.Thorchain.Quote.swap/2`) asks THORNode what a swap would give:
+  `expected_amount_out`, the fees as a `Rujira.Thorchain.Quote.Fees`, the memo,
+  the inbound address, the expiry as a `DateTime` and the streaming estimates.
+  THORNode quotes against recent state only and refuses a height more than a
+  few blocks behind its head; that refusal, like every other, is handed back
+  unchanged.
+- **Secured assets.** `Rujira.Thorchain.secured_assets/1` and
+  `secured_asset_from_id/2` (`Rujira.Thorchain.SecuredAsset.list/1` and
+  `from_id/2`) read each secured asset's `supply` and `depth`.
+
+Every one takes `height:` and is cached per `Rujira.Cache`, like the other
+reads of `Rujira.Thorchain`. Each is tested against THORNode's answers on
+mainnet, pinned in `test/fixtures/thorchain/queries.json`.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

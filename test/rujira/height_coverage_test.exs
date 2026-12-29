@@ -320,6 +320,14 @@ defmodule Rujira.HeightCoverageTest do
       {:inbound_address_from_id, &Thorchain.inbound_address_from_id("BTC", &1)},
       {:outbound_fees, &Thorchain.outbound_fees/1},
       {:outbound_fee_from_id, &Thorchain.outbound_fee_from_id("BTC.BTC", &1)},
+      {:streaming_swaps, &Thorchain.streaming_swaps/1},
+      {:swap_queue, &Thorchain.swap_queue/1},
+      {:quote_swap,
+       &Thorchain.quote_swap([from_asset: "ETH.ETH", to_asset: "THOR.RUNE", amount: 1], &1)},
+      {:oracle_prices, &Thorchain.oracle_prices/1},
+      {:oracle_price, &Thorchain.oracle_price("BTC", &1)},
+      {:secured_assets, &Thorchain.secured_assets/1},
+      {:secured_asset_from_id, &Thorchain.secured_asset_from_id("BTC-BTC", &1)},
       {:tx_voter, &Thorchain.tx_voter("ABC123", &1)},
       {:tx_voter_from_id, &Thorchain.tx_voter_from_id("ABC123", &1)}
     ]
