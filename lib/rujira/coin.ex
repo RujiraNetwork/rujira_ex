@@ -140,11 +140,21 @@ defmodule Rujira.Coin do
   Parse a comma-separated THORChain asset-amount string into a list of coins.
 
   Supports `"<amount> <ASSET.ID>"` pairs (e.g. `"100000000 BTC.BTC"`,
-  `"1 THOR.RUNE"`), where the identifier is a THORChain asset id resolved via
-  `Rujira.Assets.from_string/1`, not a bank denom. Use `parse/1` for coin
-  strings that carry denoms instead.
+  `"1 THOR.RUNE"`), where the identifier is a THORChain asset id, not a bank
+  denom. Use `parse/1` for coin strings that carry denoms instead.
+
+  This never reads the node: each id is resolved with
+  `Rujira.Assets.from_id/2` and `metadata: false`, so a string of archived
+  event data parses the same with or without a node. `THOR.RUJI` is therefore
+  the asset this library names, with `metadata: nil`; call
+  `Rujira.Assets.load_metadata/2` on it for the chain's name, decimals and URI.
+
+  A string that is not a list of such pairs - a bad amount or a bad id
+  included - is `{:error, :invalid_coin_format}`. Any other error is returned
+  unchanged rather than reported as the string's fault; none is expected, as
+  nothing here reads.
   """
-  @spec from_asset_string(String.t()) :: {:ok, [t()]} | {:error, :invalid_coin_format}
+  @spec from_asset_string(String.t()) :: {:ok, [t()]} | {:error, term()}
   def from_asset_string(str) when is_binary(str), do: parse_coins(str, &parse_asset_one/1)
 
   defp parse_coins(str, build_fn) do
@@ -179,9 +189,10 @@ defmodule Rujira.Coin do
   defp build_asset(id, amount_str) do
     case Amount.new(amount_str) do
       {:ok, amount} ->
-        case Assets.from_id(id) do
-          {:ok, asset} -> {:ok, new(asset, amount)}
-          {:error, _} -> {:error, :invalid_coin_format}
+        # An error is handed back as it is: `coin_error/1` reports an id the
+        # string spoils as the string's format and passes anything else on.
+        with {:ok, asset} <- Assets.from_id(id, metadata: false) do
+          {:ok, new(asset, amount)}
         end
 
       _ ->

@@ -15,6 +15,24 @@ defmodule Rujira.Assets do
   latest - cached per `Rujira.Cache` as an identity fact - even when the caller
   passes `:height` for the rest of the read. See "Tokens" in
   `guides/conventions.md`.
+
+  ## Which calls read the node
+
+  Naming an asset reads the node for a token-factory denom only:
+
+  | Call | Reads the node |
+  | ---- | -------------- |
+  | `from_id/2`, `from_denom/2` with `x/ruji` or `THOR.RUJI` | yes - `x/ruji`'s denom metadata |
+  | `from_id/2`, `from_denom/2` with any other `x/…` id | yes - that denom's metadata |
+  | `from_id/2`, `from_denom/2` with any other id or denom | no |
+  | either of them with `metadata: false` | no, whatever the id |
+  | `from_string/1`, `from_shortcode/1` | no |
+  | `load_metadata/2` on an `x/…` asset or `THOR.RUJI` | yes |
+
+  A call that reads can fail with the node's error - before the node is
+  reachable, say - even where the id is one this library names itself. Pass
+  `metadata: false` to name an asset without the read: at boot, when parsing
+  configuration, or when decoding archived data. See `from_id/2`.
   """
 
   alias Rujira.Assets.Asset
@@ -95,6 +113,32 @@ defmodule Rujira.Assets do
   latest and cached as an identity fact, ignoring `opts[:height]` - and
   return the node's error unchanged when the read fails for any reason other
   than the denom having no metadata. Every other id is pure.
+
+  ## Without the node: `metadata: false`
+
+  With `metadata: false` in `opts` no id reads the node, so the call cannot
+  fail for a reason other than the id itself:
+
+  - `THOR.RUJI` and `x/ruji` are the asset this library names itself -
+    `id`, `chain`, `symbol` and `ticker` exactly as with the read, which never
+    takes them from the metadata - with `metadata: nil`.
+  - any other `x/…` id is named as `from_denom/2` names a denom the node holds
+    no metadata for: `x/brune` is `bRUNE`, a staking receipt is `s` + its bond
+    denom's ticker, and everything else is the denom with `x/` stripped. **This
+    can differ from the symbol the chain holds** (`x/ghost-vault/btc-btc` is
+    `LEND-BTC.BTC` on chain), and `decimals/1` falls back to the chain default,
+    so use it where the id is what matters, not the name.
+
+  `Rujira.Assets.load_metadata/2` reads the metadata for an asset named this
+  way, when the caller wants it after all.
+
+      iex> {:ok, asset} = Rujira.Assets.from_id("THOR.RUJI", metadata: false)
+      iex> {asset.id, asset.symbol, asset.metadata}
+      {"THOR.RUJI", "RUJI", nil}
+
+  Only the value `false` opts out: any other value under `:metadata`, such as
+  the request-metadata map a node implementation takes, leaves the read as it
+  is.
   """
   @spec from_id(String.t(), Node.opts()) :: {:ok, Asset.t()} | {:error, term()}
   def from_id(id, opts \\ [])
@@ -306,19 +350,20 @@ defmodule Rujira.Assets do
   read that failed.
 
   Asset ids such as `BTC.BTC` are not denoms; use `from_id/2` for those.
+
+  With `metadata: false` in `opts` a token-factory denom is named without the
+  read, as in steps 2 and 3, and `x/ruji` is `THOR.RUJI` with `metadata: nil` -
+  see "Without the node" on `from_id/2`.
+
+      iex> {:ok, asset} = Rujira.Assets.from_denom("x/ruji", metadata: false)
+      iex> {asset.id, asset.metadata}
+      {"THOR.RUJI", nil}
   """
   @spec from_denom(String.t(), Node.opts()) :: {:ok, Asset.t()} | {:error, term()}
   def from_denom(denom, opts \\ [])
 
-  def from_denom("x/ruji", opts) do
-    case Metadata.load_metadata("x/ruji", opts) do
-      {:ok, %Metadata{} = metadata} -> {:ok, ruji_asset(metadata)}
-      {:error, :not_found} -> {:ok, ruji_asset(nil)}
-      {:error, error} -> {:error, error}
-    end
-  end
-
-  def from_denom("x/" <> _ = denom, opts), do: from_metadata(denom, opts)
+  def from_denom("x/" <> _ = denom, opts),
+    do: from_token_factory(denom, opts, Keyword.get(opts, :metadata))
 
   def from_denom("rune", _opts) do
     {:ok, %Asset{id: "THOR.RUNE", type: :native, chain: "THOR", symbol: "RUNE", ticker: "RUNE"}}
@@ -392,6 +437,22 @@ defmodule Rujira.Assets do
        ticker: String.upcase(ticker)
      }}
   end
+
+  # `metadata: false` names a token-factory denom without asking the node:
+  # `x/ruji` is the asset named here anyway, and every other denom is named as
+  # one the node holds no metadata for.
+  defp from_token_factory("x/ruji", _opts, false), do: {:ok, ruji_asset(nil)}
+  defp from_token_factory(denom, opts, false), do: without_metadata(denom, opts)
+
+  defp from_token_factory("x/ruji", opts, _metadata) do
+    case Metadata.load_metadata("x/ruji", opts) do
+      {:ok, %Metadata{} = metadata} -> {:ok, ruji_asset(metadata)}
+      {:error, :not_found} -> {:ok, ruji_asset(nil)}
+      {:error, error} -> {:error, error}
+    end
+  end
+
+  defp from_token_factory(denom, opts, _metadata), do: from_metadata(denom, opts)
 
   # A token-factory denom is whatever the chain says it is. Only the node
   # answering that it holds no metadata for the denom falls back to a name

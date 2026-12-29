@@ -197,6 +197,16 @@ The asset carries whatever named it in `metadata`, and `decimals/1` prefers the
 metadata's own decimals over the per-chain table. Any other node error is returned
 unchanged — a denom is never named from a read that failed.
 
+Naming an asset reads the node for `x/…` ids and for `THOR.RUJI` (which is `x/ruji`)
+only; every other id and denom is pure. Both `from_id/2` and `from_denom/2` take
+`metadata: false` to skip that read, so the call cannot fail for a reason other than
+the id itself: `THOR.RUJI` / `x/ruji` is then the fixed asset with `metadata: nil`, and
+any other `x/…` denom is named by rows 2 and 3 above, as if the node held no metadata
+for it. That name can differ from the chain's symbol, so use the option where the id
+is what matters - at boot, when parsing configuration, when decoding archived data.
+`Coin.from_asset_string/1`, which the THORChain event parsers use for their `coin`
+attributes, passes it, so parsing an event never reads the node for a coin.
+
 `from_denom/2` is the inverse of `to_native/1` and takes bank denoms only. An asset id
 such as `BTC.BTC` is not a denom — resolve those with `from_id/2`, which validates the
 id and returns `{:error, :invalid_asset_id}` on a malformed one. An `x/…` id is a bank
