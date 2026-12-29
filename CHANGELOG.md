@@ -16,6 +16,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `id` instead. Nothing changes for a caller of `from_id/2` or `from_denom/2`
   that does not pass the new option.
 
+- `Rujira.Ghost.Credit.Account` can hold a
+  `Rujira.Ghost.Credit.Collateral.Unknown` in `collaterals` (see Changed).
+  Code that reads `collateral.coin` off every entry matches on
+  `%Rujira.Ghost.Credit.Collateral{}` first. No contract on mainnet sends
+  another kind today, so nothing changes until one does.
+
 ### Added
 
 - `Rujira.Ghost.Credit.Account.new/3` and `Rujira.Ghost.Credit.new/2` take
@@ -43,6 +49,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   read the node.
 
 ### Changed
+
+- `Rujira.Ghost.Credit.Collateral.new/1`, and through it
+  `Rujira.Ghost.Credit.Account.new/2` and every account query, keeps a
+  collateral of a kind other than `coin` as a
+  `Rujira.Ghost.Credit.Collateral.Unknown` instead of answering
+  `{:error, :invalid_attrs}`. That error failed the account, and one such
+  account failed the whole `Account.list/2`: the day the contract adds a
+  collateral kind, every listing would have stopped. A variant that is not a
+  map of exactly one key, or one without its two values, is still an error.
 
 - `Rujira.Coin.from_asset_string/1` names its assets with `metadata: false`,
   so it never reads the node. The THORChain event parsers use it for their
