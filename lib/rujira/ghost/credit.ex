@@ -26,6 +26,7 @@ defmodule Rujira.Ghost.Credit do
   alias Rujira.Cache
   alias Rujira.Contracts
   alias Rujira.Deployments
+  alias Rujira.Ghost.Credit.LiquidateMsg
   alias Rujira.Ghost.Vault.Borrower
   alias Rujira.Math
   alias Rujira.Node
@@ -141,6 +142,39 @@ defmodule Rujira.Ghost.Credit do
       end)
     end
   end
+
+  # --- Messages ---
+
+  @doc """
+  The credit contract's `liquidate` execute message for one account, with the
+  route to run:
+
+      %{"liquidate" => %{"addr" => account, "msgs" => [...]}}
+
+  `account` is the address of the credit account - `Account.account`, not its
+  owner. `steps` are `Rujira.Ghost.Credit.LiquidateMsg` steps, each written
+  with `LiquidateMsg.to_msg/1`, in order. The first step that cannot be written
+  is the error; anything but an address and a list is
+  `{:error, :invalid_attrs}`.
+
+  A plain string-keyed map, not bytes: the caller encodes it (`JSON.encode!/1`)
+  into the `msg` of the `MsgExecuteContract` it signs, with the credit contract
+  as its `contract`. This builds the message only - it does not check that the
+  account can be liquidated or that the route would succeed.
+
+      iex> alias Rujira.Ghost.Credit.LiquidateMsg.Repay
+      iex> {:ok, repay} = Repay.new("btc-btc")
+      iex> Rujira.Ghost.Credit.liquidate("thor1account", [repay])
+      {:ok, %{"liquidate" => %{"addr" => "thor1account", "msgs" => [%{"repay" => "btc-btc"}]}}}
+  """
+  @spec liquidate(String.t(), [LiquidateMsg.t()]) :: {:ok, map()} | {:error, term()}
+  def liquidate(account, steps) when is_binary(account) and is_list(steps) do
+    with {:ok, msgs} <- Rujira.Enum.reduce_while_ok(steps, [], &LiquidateMsg.to_msg/1) do
+      {:ok, %{"liquidate" => %{"addr" => account, "msgs" => msgs}}}
+    end
+  end
+
+  def liquidate(_account, _steps), do: {:error, :invalid_attrs}
 
   # --- Private ---
 
