@@ -267,6 +267,9 @@ Use consistent error atoms across the codebase:
 | `:invalid_msg` | A base64 `msg` from the chain does not decode (e.g. `Rujira.Revenue.Converter`, `Rujira.Ghost.Credit`, `Rujira.Fin.Pair.Commit`) |
 | `:invalid_checksum` | A base64 checksum from the chain does not decode (`Rujira.ThorchainArb.Guard`'s `prepared_fin_checksum`) |
 | `:invalid_asset_id` | Asset id rejected by `Assets.from_id/1` |
+| `:invalid_public_key` | `Thorchain.Address.from_public_key/2` given anything but a 33-byte compressed secp256k1 key |
+| `:invalid_hash` | `Thorchain.Address.from_hash/2` given anything but 20 account bytes |
+| `:invalid_prefix` | `Thorchain.Address.from_public_key/2` or `from_hash/2` given a bech32 prefix that is not a non-empty lowercase alphanumeric string |
 | `:invalid_offer` | `Fin.Simulation.ask_asset/2`'s offer denom matches neither side of the pair |
 | `:invalid_price` | `Fin.Price.parse/1`, `parse_order/1` or `from_query/1` given a shape it doesn't recognise |
 | `:invalid_range` | `Fin.Events.TradeRange.parse/1` given a log entry it can't parse |

@@ -62,4 +62,10 @@ defmodule Rujira.Thorchain do
   # --- Address ---
 
   defdelegate module_address(name), to: Address
+
+  defdelegate address_from_public_key(public_key, prefix \\ "thor"),
+    to: Address,
+    as: :from_public_key
+
+  defdelegate address_from_hash(hash, prefix \\ "thor"), to: Address, as: :from_hash
 end
