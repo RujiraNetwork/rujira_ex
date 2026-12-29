@@ -267,6 +267,11 @@ Use consistent error atoms across the codebase:
 | `:invalid_msg` | A base64 `msg` from the chain does not decode (e.g. `Rujira.Revenue.Converter`, `Rujira.Ghost.Credit`, `Rujira.Fin.Pair.Commit`) |
 | `:invalid_checksum` | A base64 checksum from the chain does not decode (`Rujira.ThorchainArb.Guard`'s `prepared_fin_checksum`) |
 | `:invalid_asset_id` | Asset id rejected by `Assets.from_id/1` |
+| `:invalid_memo` | `Thorchain.Memo.parse/1` given a secured memo with no address, or `Thorchain.Memo.parse_swap/1` given anything but the exact memo `build_swap/1` writes |
+| `:invalid_address` | `Thorchain.Memo.build_swap/1` given a destination that is not an alphanumeric address |
+| `:invalid_limit` | `Thorchain.Memo.build_swap/1` given a limit that is not a non-negative integer of at most 78 digits |
+| `:invalid_streaming` | `Thorchain.Memo.build_swap/1` given an interval and quantity that are not both `nil` or both such integers |
+| `:invalid_affiliate` | `Thorchain.Memo.build_swap/1` given an affiliate and fee that are not both `nil`, or a name and a fee from `0` to `10000` |
 | `:invalid_offer` | `Fin.Simulation.ask_asset/2`'s offer denom matches neither side of the pair |
 | `:invalid_price` | `Fin.Price.parse/1`, `parse_order/1` or `from_query/1` given a shape it doesn't recognise |
 | `:invalid_range` | `Fin.Events.TradeRange.parse/1` given a log entry it can't parse |

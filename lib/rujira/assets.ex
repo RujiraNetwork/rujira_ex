@@ -20,6 +20,7 @@ defmodule Rujira.Assets do
   alias Rujira.Assets.Asset
   alias Rujira.Assets.Metadata
   alias Rujira.Node
+  alias Thorchain.Common.Asset, as: CommonAsset
 
   @delimiters [".", "-", "/", "~"]
 
@@ -274,6 +275,81 @@ defmodule Rujira.Assets do
   def pool_id(%Asset{} = a) do
     with {:ok, %Asset{id: id}} <- to_layer1(a), do: {:ok, id}
   end
+
+  # --- common.Asset ---
+
+  @typedoc "THORChain's `common.Asset` protobuf struct, as generated from its proto."
+  @type common :: %CommonAsset{}
+
+  @doc """
+  The asset as THORChain's `common.Asset` protobuf - what a `MsgDeposit` coin,
+  a `MsgSend` or an observed transaction holds.
+
+  `chain`, `symbol` and `ticker` are the asset's own: the symbol keeps its
+  contract suffix (`USDC-0XA0B8…`), the ticker does not. The asset's type sets
+  the flag: `secured` for a secured asset, `synth` for a synth, `trade` for a
+  trade asset, none for a layer-1 or THOR-native asset.
+
+      iex> asset = Rujira.Assets.from_string("BTC-BTC")
+      iex> {:ok, common} = Rujira.Assets.to_common(asset)
+      iex> {common.chain, common.symbol, common.ticker, common.secured}
+      {"BTC", "BTC", "BTC", true}
+
+  A token-factory (`x/…`) denom other than `x/ruji`, which is `THOR.RUJI`, has
+  no asset id of this form and is `{:error, :not_supported}`.
+  """
+  @spec to_common(Asset.t()) :: {:ok, common()} | {:error, :not_supported}
+  def to_common(%Asset{id: "x/" <> _}), do: {:error, :not_supported}
+
+  def to_common(%Asset{type: type, chain: chain, symbol: symbol, ticker: ticker})
+      when type in [:native, :layer_1, :secured, :synth, :trade] and is_binary(chain) and
+             is_binary(symbol) and is_binary(ticker) do
+    {:ok,
+     %CommonAsset{
+       chain: chain,
+       symbol: symbol,
+       ticker: ticker,
+       secured: type == :secured,
+       synth: type == :synth,
+       trade: type == :trade
+     }}
+  end
+
+  def to_common(%Asset{}), do: {:error, :not_supported}
+
+  @doc """
+  The `Asset` a `common.Asset` protobuf names - the inverse of `to_common/1`.
+
+  The id is rebuilt from the chain, the symbol and the flag that is set
+  (`BTC-BTC` for `secured`, `BTC/BTC` for `synth`, `BTC~BTC` for `trade`,
+  `BTC.BTC` for none), in upper case, and must be a valid asset id. The
+  protobuf's `ticker` is not read: an asset's ticker follows from its symbol.
+
+      iex> common = %Thorchain.Common.Asset{chain: "ETH", symbol: "USDC-0XA0B8", ticker: "USDC", secured: true}
+      iex> {:ok, asset} = Rujira.Assets.from_common(common)
+      iex> {asset.id, asset.type, asset.ticker}
+      {"ETH-USDC-0XA0B8", :secured, "USDC"}
+
+  More than one flag set, or a chain and symbol that make no asset id, is
+  `{:error, :invalid_asset_id}`. This never reads the node: `THOR.RUJI` is
+  named as `from_string/1` names it, without the chain's metadata.
+  """
+  @spec from_common(common()) :: {:ok, Asset.t()} | {:error, :invalid_asset_id}
+  def from_common(%CommonAsset{chain: chain, symbol: symbol} = common)
+      when is_binary(chain) and is_binary(symbol) do
+    with {:ok, delimiter} <- common_delimiter(common.secured, common.synth, common.trade) do
+      id = chain <> delimiter <> symbol
+      validate_id(String.match?(id, @asset_id_regex), id)
+    end
+  end
+
+  def from_common(_common), do: {:error, :invalid_asset_id}
+
+  defp common_delimiter(false, false, false), do: {:ok, "."}
+  defp common_delimiter(true, false, false), do: {:ok, "-"}
+  defp common_delimiter(false, true, false), do: {:ok, "/"}
+  defp common_delimiter(false, false, true), do: {:ok, "~"}
+  defp common_delimiter(_secured, _synth, _trade), do: {:error, :invalid_asset_id}
 
   # --- from_denom ---
 
