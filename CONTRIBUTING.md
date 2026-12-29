@@ -57,10 +57,16 @@ On top of the five, CI also runs a few checks that need no local discipline:
 | `mix hex.audit` | Flags retired packages and security advisories — this library is published to Hex. Blocking. |
 | `mix docs --warnings-as-errors` | Fails on any broken documentation reference — the docs ship to HexDocs. |
 
-> **Note:** `mix hex.audit` only reports security advisories on Hex 2.5 and
-> later. On older Hex it checks retired packages alone and prints
-> `No retired packages found` — a false all-clear. Trust the CI run, not a
-> local audit, unless you have checked your Hex version with `mix hex --version`.
+> **Note:** CI pins Hex 2.8.0 (`mix local.hex 2.8.0 --force`). Hex is a Mix
+> archive, so neither `mix.lock` nor `.tool-versions` pins it; each Elixir
+> install carries its own. Hex < 2.5.0 does not report security advisories —
+> it checks retired packages alone and prints `No retired packages found`, a
+> false all-clear. Check `mix hex --version` before trusting a local audit.
+>
+> To accept an advisory instead of fixing it, add one of its IDs (CVE, GHSA or
+> EEF) under `hex: [ignore_advisories: [...]]` in `mix.exs` with a comment
+> saying why, rather than softening the CI step. The audit still lists ignored
+> advisories, and warns once an entry no longer matches; remove it then.
 
 ## Test coverage
 
