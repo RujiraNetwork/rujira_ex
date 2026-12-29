@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `Rujira.Thorchain.Memo.build_swap/1` writes a THORChain swap memo,
+  `=:ASSET:DESTINATION:LIMIT[/INTERVAL/QUANTITY][:AFFILIATE:BPS]`, from a
+  `Rujira.Thorchain.Memo.Swap`, and `parse_swap/1` reads one back. The parser
+  is strict: it accepts exactly the strings the builder writes - the `=`
+  alias, a full upper-case asset id, canonical integers, nothing after the
+  last part - and answers `{:error, :invalid_memo}` for the rest of
+  THORChain's wider grammar. `Memo.parse/1` is unchanged and still answers
+  `{:error, :unsupported}` for a swap memo.
+- `Rujira.Assets.to_common/1` and `from_common/1` convert an `Asset` to and
+  from THORChain's `common.Asset` protobuf (chain, symbol with its contract
+  suffix, ticker, and the `secured`, `synth` or `trade` flag), and
+  `Rujira.Coin.to_common/1` and `from_common/1` a `Coin` to and from a
+  `common.Coin` - what a `MsgDeposit` holds. None of them reads the node.
+
 ## 0.11.0
 
 In sync with the contracts on `rujira` `main` at `a93b11f`: FIN v3.0.4, bRUNE

@@ -9,6 +9,8 @@ defmodule Rujira.Coin do
   alias Rujira.Amount
   alias Rujira.Assets
   alias Rujira.Assets.Asset
+  alias Thorchain.Common.Asset, as: CommonAsset
+  alias Thorchain.Common.Coin, as: CommonCoin
 
   defstruct asset: nil, amount: 0
 
@@ -16,6 +18,9 @@ defmodule Rujira.Coin do
           asset: Asset.t(),
           amount: Amount.t()
         }
+
+  @typedoc "THORChain's `common.Coin` protobuf struct, as generated from its proto."
+  @type common :: %CommonCoin{}
 
   @doc """
   The native bank denom for this coin's asset.
@@ -88,6 +93,55 @@ defmodule Rujira.Coin do
 
   defp resolve_ref(:id, id), do: Assets.from_id(id)
   defp resolve_ref(:denom, denom), do: Assets.from_denom(denom)
+
+  @doc """
+  The coin as THORChain's `common.Coin` protobuf - what a `MsgDeposit` holds:
+  the asset as `Rujira.Assets.to_common/1` gives it and the amount as a decimal
+  string.
+
+      iex> coin = Rujira.Coin.new(Rujira.Assets.from_string("BTC-BTC"), 1_000)
+      iex> {:ok, common} = Rujira.Coin.to_common(coin)
+      iex> {common.asset.symbol, common.asset.secured, common.amount}
+      {"BTC", true, "1000"}
+
+  `decimals` is left unset, as for any coin THORChain holds natively. A coin of
+  an asset with no `common.Asset` form is `{:error, :not_supported}`, and one
+  whose amount is not a non-negative integer `{:error, :invalid_amount}`.
+  """
+  @spec to_common(t()) :: {:ok, common()} | {:error, term()}
+  def to_common(%__MODULE__{asset: %Asset{} = asset, amount: amount})
+      when is_integer(amount) and amount >= 0 do
+    with {:ok, asset} <- Assets.to_common(asset) do
+      {:ok, %CommonCoin{asset: asset, amount: Integer.to_string(amount)}}
+    end
+  end
+
+  def to_common(%__MODULE__{}), do: {:error, :invalid_amount}
+
+  @doc """
+  The `Coin` a `common.Coin` protobuf holds - the inverse of `to_common/1`.
+
+  The asset is resolved with `Rujira.Assets.from_common/1` and the amount must
+  be a whole number of base units, written as a decimal integer: a fraction, a
+  sign or an empty string is `{:error, :invalid_amount}`. The protobuf's
+  `decimals` is not kept. A coin with no asset is `{:error, :invalid_attrs}`.
+  """
+  @spec from_common(common()) :: {:ok, t()} | {:error, term()}
+  def from_common(%CommonCoin{asset: %CommonAsset{} = asset, amount: amount})
+      when is_binary(amount) do
+    with {:ok, amount} <- whole_amount(amount),
+         {:ok, asset} <- Assets.from_common(asset) do
+      {:ok, new(asset, amount)}
+    end
+  end
+
+  def from_common(_common), do: {:error, :invalid_attrs}
+
+  defp whole_amount(amount) do
+    if amount =~ ~r/\A[0-9]+\z/,
+      do: {:ok, String.to_integer(amount)},
+      else: {:error, :invalid_amount}
+  end
 
   @doc """
   Parse a comma-separated coin string into a list of coins.
