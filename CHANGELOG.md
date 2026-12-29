@@ -16,8 +16,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `id` instead. Nothing changes for a caller of `from_id/2` or `from_denom/2`
   that does not pass the new option.
 
+- `Rujira.Ghost.Credit.Account` can hold a
+  `Rujira.Ghost.Credit.Collateral.Unknown` in `collaterals` (see Changed).
+  Code that reads `collateral.coin` off every entry matches on
+  `%Rujira.Ghost.Credit.Collateral{}` first. No contract on mainnet sends
+  another kind today, so nothing changes until one does.
+
 ### Added
 
+- `Rujira.Ghost.Credit.Account.new/3` and `Rujira.Ghost.Credit.new/2` take
+  `strict: true` for a strict decode of the contract's answer, for a caller
+  that archives it or does not want it coerced. It builds the same structs,
+  never reads the node (denoms are named with `metadata: false`), and refuses
+  what the default decode coerces: an amount must be a string of digits within
+  a `Uint128` (`"1.5"` and `1.0` are refused, not rounded down), a decimal a
+  string of digits with an optional fraction, and nothing may be missing. An
+  empty `tag` stays `""`. A collateral of a kind other than `coin` is kept as
+  the new `Rujira.Ghost.Credit.Collateral.Unknown` (`kind`, `raw`, and the two
+  values the contract reported) instead of failing the account. The config
+  decodes without an `address`, which the contract's answer does not carry.
+  An error names the field: `{:error, {:invalid_attrs, "debts.0.debt.current"}}`.
+  The default decode, and every query, is unchanged.
 - `Rujira.Assets.from_id/2` and `from_denom/2` take `metadata: false`, which
   names an asset without reading the node. Since 0.7.1 both read `x/ruji`'s
   denom metadata to name `THOR.RUJI`, so naming an asset this library names
@@ -31,6 +50,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `Rujira.Ghost.Credit.Collateral.new/1`, and through it
+  `Rujira.Ghost.Credit.Account.new/2` and every account query, keeps a
+  collateral of a kind other than `coin` as a
+  `Rujira.Ghost.Credit.Collateral.Unknown` instead of answering
+  `{:error, :invalid_attrs}`. That error failed the account, and one such
+  account failed the whole `Account.list/2`: the day the contract adds a
+  collateral kind, every listing would have stopped. A variant that is not a
+  map of exactly one key, or one without its two values, is still an error.
+
 - `Rujira.Coin.from_asset_string/1` names its assets with `metadata: false`,
   so it never reads the node. The THORChain event parsers use it for their
   `coin` attributes: since 0.10.0 `Rujira.Events.parse/1` on an `outbound` or
@@ -41,6 +69,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   longer carries the chain's metadata.
 
 ### Fixed
+
+- `Rujira.Amount.new/1` no longer raises on a wide value. It floored through
+  `Decimal.round/3`, which works within the 34 digits of the `Decimal.Context`
+  and raised `Decimal.Error` from 35 digits on - a `Uint128` has up to 39 and
+  a `Uint256` up to 78, so a large enough amount in a contract's answer
+  crashed the caller instead of returning. It now floors with integer
+  arithmetic: every value up to `Rujira.Math.max_digits/0` (96) digits is
+  kept exactly, a wider one and a `Decimal` that is `NaN` or an infinity are
+  `{:error, :invalid_amount}`. Every result that did not raise before is
+  unchanged.
 
 - `Rujira.Coin.from_asset_string/1` returns an error that is not the string's
   fault unchanged, as `parse/1` does, instead of relabelling every failure to

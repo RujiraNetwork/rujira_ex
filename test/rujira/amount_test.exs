@@ -30,6 +30,85 @@ defmodule Rujira.AmountTest do
                Amount.new("340282366920938463463.374607431768211455")
     end
 
+    test "keeps a Uint128 and a Uint256 exactly, where it used to raise" do
+      # `Decimal.round/3` raised from 35 digits on: the context holds 34.
+      for digits <- [34, 35, 39, 40, 78, 96] do
+        text = String.duplicate("9", digits)
+        integer = String.to_integer(text)
+
+        assert Amount.new(text) == {:ok, integer}, "#{digits} digits"
+        assert Amount.new(Decimal.new(1, integer, 0)) == {:ok, integer}, "#{digits} digits"
+      end
+
+      assert Amount.new("340282366920938463463374607431768211455") == {:ok, 2 ** 128 - 1}
+      assert Amount.new(Integer.to_string(2 ** 256 - 1)) == {:ok, 2 ** 256 - 1}
+    end
+
+    test "floors a wide value with a fraction" do
+      wide = "340282366920938463463374607431768211455"
+
+      assert Amount.new(wide <> ".999999999999999999") == {:ok, 2 ** 128 - 1}
+      assert Amount.new(String.duplicate("9", 78) <> ".5") == {:ok, 10 ** 78 - 1}
+      assert Amount.new("0." <> String.duplicate("9", 40)) == {:ok, 0}
+    end
+
+    test "reads an exponent without raising" do
+      assert Amount.new("1e30") == {:ok, 10 ** 30}
+      assert Amount.new("1e34") == {:ok, 10 ** 34}
+      assert Amount.new("1e40") == {:ok, 10 ** 40}
+      assert Amount.new("1.5e1") == {:ok, 15}
+      assert Amount.new("15e-1") == {:ok, 1}
+      assert Amount.new("1e-5") == {:ok, 0}
+      assert Amount.new("1e-6000") == {:ok, 0}
+      assert Amount.new(Decimal.new("1e40")) == {:ok, 10 ** 40}
+      # a float is read from its shortest decimal form, as before
+      assert Amount.new(1.0e40) == {:ok, 10 ** 40}
+    end
+
+    test "a value wider than Math.max_digits/0 is invalid, not built" do
+      assert Amount.new("1e95") == {:ok, 10 ** 95}
+      assert Amount.new("1e96") == {:error, :invalid_amount}
+      assert Amount.new("1e6000") == {:error, :invalid_amount}
+      assert Amount.new(Decimal.new("1e6000")) == {:error, :invalid_amount}
+      assert Amount.new(String.duplicate("9", 97)) == {:error, :invalid_amount}
+      assert Amount.new(%Decimal{coef: 1, exp: 1_000_000_000}) == {:error, :invalid_amount}
+      assert Amount.new(%Decimal{coef: 1, exp: -1_000_000_000}) == {:ok, 0}
+    end
+
+    test "a Decimal that is not a number is invalid, where it used to raise" do
+      assert Amount.new(Decimal.new("NaN")) == {:error, :invalid_amount}
+      assert Amount.new(Decimal.new("Infinity")) == {:error, :invalid_amount}
+      assert Amount.new(Decimal.new("-Infinity")) == {:error, :invalid_amount}
+      assert Amount.new("NaN") == {:error, :invalid_amount}
+      assert Amount.new("Infinity") == {:error, :invalid_amount}
+    end
+
+    test "below zero is invalid whatever the size, and a negative zero is zero" do
+      assert Amount.new("-0.5") == {:error, :invalid_amount}
+      assert Amount.new("-1e-5") == {:error, :invalid_amount}
+      assert Amount.new("-1") == {:error, :invalid_amount}
+      assert Amount.new("-" <> String.duplicate("9", 39)) == {:error, :invalid_amount}
+      assert Amount.new("-0") == {:ok, 0}
+      assert Amount.new("-0.0") == {:ok, 0}
+      assert Amount.new("0.0") == {:ok, 0}
+    end
+
+    test "agrees with the former rounding wherever that did not raise" do
+      :rand.seed(:exsss, {64, 64, 64})
+
+      for _ <- 1..2_000 do
+        whole = :rand.uniform(10 ** :rand.uniform(30)) - 1
+        fraction = :rand.uniform(10 ** 18) - 1
+        text = "#{Enum.random(["", "-"])}#{whole}.#{fraction}"
+        {decimal, ""} = Decimal.parse(text, max_digits: 96)
+        former = decimal |> Decimal.round(0, :floor) |> Decimal.to_integer()
+        expected = if former >= 0, do: {:ok, former}, else: {:error, :invalid_amount}
+
+        assert Amount.new(text) == expected, text
+        assert Amount.new(decimal) == expected, text
+      end
+    end
+
     test "still rejects exponent-amplification payloads (CVE-2026-32686)" do
       assert {:error, :invalid_amount} = Amount.new("1e1000000000")
     end

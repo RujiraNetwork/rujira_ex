@@ -26,6 +26,7 @@ defmodule Rujira.Ghost.Credit do
   alias Rujira.Cache
   alias Rujira.Contracts
   alias Rujira.Deployments
+  alias Rujira.Ghost.Credit.Strict
   alias Rujira.Ghost.Vault.Borrower
   alias Rujira.Math
   alias Rujira.Node
@@ -86,6 +87,24 @@ defmodule Rujira.Ghost.Credit do
     do: build(attrs, nil)
 
   def new(_), do: {:error, :invalid_attrs}
+
+  @doc """
+  As `new/1`, with `strict: true` in `opts` for the strict decode of the
+  contract's `config` answer.
+
+  It builds the same struct, never reads the node, and refuses what `new/1`
+  coerces - see `Rujira.Ghost.Credit.Strict`. It does not require an
+  `address`: the contract's answer carries none (`Rujira.Contracts.get/2` adds
+  it), so a strict decode of the bare answer has `id` and `address` `nil`. An
+  error names the field: `{:error, {:invalid_attrs, "collateral_ratios.btc-btc"}}`.
+
+  Without `strict: true` this is `new/1`.
+  """
+  @spec new(map(), strict: boolean()) :: {:ok, t()} | {:error, term()}
+  def new(attrs, opts) when is_list(opts), do: new(attrs, opts, Keyword.get(opts, :strict, false))
+
+  defp new(attrs, _opts, true), do: Strict.config(attrs)
+  defp new(attrs, _opts, _strict), do: new(attrs)
 
   # --- Queries ---
 

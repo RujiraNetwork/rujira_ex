@@ -1,0 +1,15 @@
+{
+ "account": "thor100pkv6a44wxv50cpn2jjcz4tykue669q9qwsjts6hxeetzh0ka7sala74g",
+ "collaterals": [],
+ "debts": [],
+ "liquidation_preferences": {
+  "messages": [],
+  "order": {
+   "limit": 100,
+   "map": {}
+  }
+ },
+ "ltv": "0",
+ "owner": "thor12lrdfpxhgdpdrh0593uus6xwhc0kkrqa9gldrk",
+ "tag": "single"
+}

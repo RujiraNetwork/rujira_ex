@@ -1,0 +1,34 @@
+{
+ "endpoint": "grpc-thorchain.rorcual.xyz:443",
+ "height": 27951943,
+ "network": "thorchain-1",
+ "queries": {
+  "account": {
+   "contract": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+   "query": {
+    "account": "thor10sdka6pqvkgleuw5sswffpqz666t5gsg879fwqfmgwpg9rchwvhs8tqn6p"
+   }
+  },
+  "account_empty": {
+   "contract": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+   "query": {
+    "account": "thor100pkv6a44wxv50cpn2jjcz4tykue669q9qwsjts6hxeetzh0ka7sala74g"
+   }
+  },
+  "all_accounts_page": {
+   "contract": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+   "query": {
+    "all_accounts": {
+     "cursor": null,
+     "limit": 25
+    }
+   }
+  },
+  "config": {
+   "contract": "thor1ekkt8wfls055t7f7yznj07j0s4mtndkq546swutzv2de7sfcxptq27duyt",
+   "query": {
+    "config": {}
+   }
+  }
+ }
+}

@@ -70,7 +70,7 @@ defmodule Rujira.Ghost.Credit.AccountTest do
                Account.new("thor1credit", response(%{"collaterals" => %{}}))
     end
 
-    test "an unknown collateral variant is an error, not an empty holding" do
+    test "an unknown collateral variant is kept as such, not as an empty holding" do
       collaterals = [
         %{
           "collateral" => %{"nft" => %{"id" => "1"}},
@@ -79,8 +79,53 @@ defmodule Rujira.Ghost.Credit.AccountTest do
         }
       ]
 
-      assert {:error, :invalid_attrs} =
+      assert {:ok, %Account{collaterals: [unknown]}} =
                Account.new("thor1credit", response(%{"collaterals" => collaterals}))
+
+      assert unknown == %Collateral.Unknown{
+               kind: "nft",
+               raw: %{"id" => "1"},
+               value_full: Decimal.new("10"),
+               value_adjusted: Decimal.new("8")
+             }
+    end
+
+    test "an unknown collateral variant does not hide the holdings beside it" do
+      %{"collaterals" => [coin]} = response(%{})
+
+      unknown = %{
+        "collateral" => %{"limit_order" => 7},
+        "value_full" => "1",
+        "value_adjusted" => "0.7"
+      }
+
+      assert {:ok, %Account{collaterals: [first, second]}} =
+               Account.new("thor1credit", response(%{"collaterals" => [coin, unknown]}))
+
+      assert %Collateral{coin: %Rujira.Coin{}} = first
+      assert %Collateral.Unknown{kind: "limit_order", raw: 7} = second
+    end
+
+    test "an unknown collateral variant still needs its values, and exactly one key" do
+      holding = fn kind, full ->
+        [%{"collateral" => kind, "value_full" => full, "value_adjusted" => "8"}]
+      end
+
+      new = &Account.new("thor1credit", response(%{"collaterals" => &1}))
+
+      assert new.(holding.(%{"nft" => 1}, "x")) == {:error, :invalid_decimal}
+      assert new.(holding.(%{"nft" => 1}, "")) == {:error, :invalid_decimal}
+      assert new.(holding.(%{"nft" => 1}, nil)) == {:error, :invalid_decimal}
+      assert new.(holding.(%{"nft" => 1, "other" => 2}, "10")) == {:error, :invalid_attrs}
+      assert new.(holding.(%{}, "10")) == {:error, :invalid_attrs}
+      assert new.(holding.("nft", "10")) == {:error, :invalid_attrs}
+
+      assert new.([%{"collateral" => %{"nft" => 1}, "value_full" => "10"}]) ==
+               {:error, :invalid_attrs}
+
+      # a malformed coin is still an error, never an unknown kind
+      assert new.(holding.(%{"coin" => %{"denom" => "btc-btc"}}, "10")) ==
+               {:error, :invalid_attrs}
     end
 
     test "an unrecognised collateral denom is an error" do
