@@ -102,6 +102,7 @@ defmodule Rujira.Thorchain.AddressTest do
     test "rejects a prefix bech32 cannot carry" do
       assert Address.from_hash(<<0::160>>, "") == {:error, :invalid_prefix}
       assert Address.from_hash(<<0::160>>, "Thor") == {:error, :invalid_prefix}
+      assert Address.from_hash(<<0::160>>, "thor\n") == {:error, :invalid_prefix}
       assert Address.from_hash(<<0::160>>, nil) == {:error, :invalid_prefix}
     end
   end

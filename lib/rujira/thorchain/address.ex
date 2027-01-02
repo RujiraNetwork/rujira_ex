@@ -62,7 +62,7 @@ defmodule Rujira.Thorchain.Address do
   def from_hash(hash, prefix \\ "thor")
 
   def from_hash(<<_::binary-20>> = hash, prefix) when is_binary(prefix) do
-    if prefix =~ ~r/^[a-z0-9]+$/,
+    if prefix =~ ~r/\A[a-z0-9]+\z/,
       do: {:ok, encode(hash, prefix)},
       else: {:error, :invalid_prefix}
   end
