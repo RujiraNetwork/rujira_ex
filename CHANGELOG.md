@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## Unreleased
 
+### Added
+
+- `Rujira.Thorchain.Address.from_public_key/2` gives the account address of a
+  compressed secp256k1 public key, `bech32(prefix, ripemd160(sha256(key)))`,
+  and `from_hash/2` the address of 20 account bytes. Both default to the
+  `thor` prefix and are delegated from `Rujira.Thorchain` as
+  `address_from_public_key/2` and `address_from_hash/2`. They encode without
+  padding: `Bech32.encode/2` pads, and turns the same 20 bytes into a
+  valid-looking address of another account.
+
 ### Changed
 
 - Dependency floor raised past a security advisory: the optional `mint` to

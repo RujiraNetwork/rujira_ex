@@ -52,6 +52,8 @@ defmodule Rujira.HeightCoverageTest do
     ThorchainArb => %{},
     Thorchain => %{
       module_address: "pure - hashes a module name into an address, no node read",
+      address_from_public_key: "pure - hashes a public key into an address, no node read",
+      address_from_hash: "pure - encodes 20 account bytes as an address, no node read",
       block: "takes its height as an argument - it travels in the request, not in metadata",
       block_observed_txs: "pure - reads the observations off an already-read block"
     },
