@@ -91,7 +91,7 @@ defmodule RujiraEx.MixProject do
       {:ex_doc, "~> 0.34", only: :dev, runtime: false},
       # optional: the transport under `:mint_web_socket`, and the gRPC client adapter
       # scripts/refresh_chain_assets.exs needs
-      {:mint, "~> 1.12", optional: true}
+      {:mint, "~> 1.12 and >= 1.12.2", optional: true}
     ]
   end
 end
